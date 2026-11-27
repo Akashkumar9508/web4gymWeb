@@ -1,14 +1,21 @@
+import { ErrorState, LoadingState } from '@/components/data-state'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { siteConfig } from '@/config/site-config'
+import { gymConfig } from '@/data/gymConfig'
+import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
+import { trainersService } from '@/services/trainersService'
 
 export default function AboutPage() {
-  usePageMeta(siteConfig.pageMeta.about.title, siteConfig.pageMeta.about.description)
+  usePageMeta(gymConfig.pageMeta.about.title, gymConfig.pageMeta.about.description)
 
-  const { brand, images, stats, trainers } = siteConfig
+  const { brand, images, stats } = gymConfig
+  const { data: trainers, loading, error, reload } = useAsyncData(
+    () => trainersService.getAll(),
+    [],
+  )
 
   return (
-    <RouteLayout>
+    <RouteLayout ready={!loading} animationKey={loading ? 'loading' : 'loaded'}>
       <RouteHero
         eyebrow={`About ${brand.name}`}
         title="Built for"
@@ -92,18 +99,24 @@ export default function AboutPage() {
           </div>
           <p>Replace these sample trainer cards with your client’s certified coaches and biographies.</p>
         </div>
-        <div className="feature-grid feature-grid--trainers">
-          {trainers.map((trainer, index) => (
-            <article className="feature-card" key={`${trainer.role}-${index}`}>
-              <img src={trainer.image} alt={trainer.alt} loading="lazy" decoding="async" />
-              <div>
-                <span>{trainer.role}</span>
-                <h3>{trainer.name}</h3>
-                <p>{trainer.specialty}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+
+        {loading && <LoadingState label="Loading coaching profiles..." />}
+        {error && <ErrorState message={error} onRetry={reload} />}
+
+        {!loading && !error && trainers && (
+          <div className="feature-grid feature-grid--trainers">
+            {trainers.map((trainer) => (
+              <article className="feature-card" key={trainer.id}>
+                <img src={trainer.image} alt={trainer.alt} loading="lazy" decoding="async" />
+                <div>
+                  <span>{trainer.role}</span>
+                  <h3>{trainer.name}</h3>
+                  <p>{trainer.specialty}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </RouteLayout>
   )

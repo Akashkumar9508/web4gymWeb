@@ -1,18 +1,23 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { ThemeSwitcher } from '@/components/theme-switcher'
 import { SmoothScrollProvider, useSmoothScroll } from '@/lib/smooth-scroll'
 import { ThemeProvider } from '@/lib/theme-context'
 import AboutPage from '@/pages/AboutPage'
 import ContactPage from '@/pages/ContactPage'
-import EquipmentPage from '@/pages/EquipmentPage'
-import FacilitiesPage from '@/pages/FacilitiesPage'
+import Equipment from '@/pages/Equipment/Equipment'
+import EquipmentDetails from '@/pages/Equipment/EquipmentDetails'
+import Facilities from '@/pages/Facilities/Facilities'
+import FacilityDetails from '@/pages/Facilities/FacilityDetails'
 import FaqPage from '@/pages/FaqPage'
-import GalleryPage from '@/pages/GalleryPage'
+import Gallery from '@/pages/Gallery/Gallery'
 import HomePage from '@/pages/HomePage'
-import PlansPage from '@/pages/PlansPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import PlanDetails from '@/pages/Plans/PlanDetails'
+import Plans from '@/pages/Plans/Plans'
 import PrivacyPage from '@/pages/PrivacyPage'
-import ProgramsPage from '@/pages/ProgramsPage'
+import ProgramDetails from '@/pages/Programs/ProgramDetails'
+import Programs from '@/pages/Programs/Programs'
 import TermsPage from '@/pages/TermsPage'
 
 function ScrollToTop() {
@@ -39,16 +44,20 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/facilities" element={<FacilitiesPage />} />
-            <Route path="/programs" element={<ProgramsPage />} />
-            <Route path="/plans" element={<PlansPage />} />
-            <Route path="/equipment" element={<EquipmentPage />} />
-            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/facilities" element={<Facilities />} />
+            <Route path="/facilities/:slug" element={<FacilityDetails />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/:slug" element={<ProgramDetails />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/plans/:slug" element={<PlanDetails />} />
+            <Route path="/equipment" element={<Equipment />} />
+            <Route path="/equipment/:slug" element={<EquipmentDetails />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <ThemeSwitcher />
         </BrowserRouter>

@@ -1,0 +1,86 @@
+import { gymImages } from '@/data/gymConfig'
+import type { GalleryItemDto } from '@/types/gym'
+
+export const galleryData: GalleryItemDto[] = [
+  {
+    id: 'gal-interior-1',
+    src: gymImages.galleryHero,
+    label: 'Main strength & machine floor',
+    alt: 'Modern gym interior showing weight machines, racks, and spacious walkways',
+    description: 'Clean, thoughtfully spaced main floor built for uninterrupted training flow.',
+    category: 'Gym Interior',
+  },
+  {
+    id: 'gal-interior-2',
+    src: gymImages.contactHero,
+    label: 'Conditioning & cardio studio',
+    alt: 'Bright modern gym interior with cardio machines and floor lighting',
+    description: 'Ventilated indoor studio combining natural daylight with commercial cardio lines.',
+    category: 'Gym Interior',
+  },
+  {
+    id: 'gal-equipment-1',
+    src: gymImages.equipmentHero,
+    label: 'Urethane dumbbell rack',
+    alt: 'Full commercial dumbbell rack lined up inside the free-weight zone',
+    description: 'Complete dumbbell run in balanced 2.5 kg increments ready for every upper-body set.',
+    category: 'Equipment',
+  },
+  {
+    id: 'gal-equipment-2',
+    src: gymImages.detail,
+    label: 'Calibrated Olympic plates',
+    alt: 'Close-up of barbell loaded with Olympic weight plates on gym floor',
+    description: 'Precision Olympic barbells and plates engineered for heavy compound lifts.',
+    category: 'Equipment',
+  },
+  {
+    id: 'gal-workout-1',
+    src: gymImages.barbellLift,
+    label: 'Barbell strength session',
+    alt: 'Athlete performing a focused barbell lift in the strength area',
+    description: 'Structured barbell strength sessions backed by spotting racks and platforms.',
+    category: 'Workout Sessions',
+  },
+  {
+    id: 'gal-workout-2',
+    src: gymImages.treadmillRun,
+    label: 'Cardio interval conditioning',
+    alt: 'Member running on a modern cushioned treadmill inside the gym',
+    description: 'Dedicated endurance and interval pacing inside our climate-controlled cardio zone.',
+    category: 'Workout Sessions',
+  },
+  {
+    id: 'gal-trainer-1',
+    src: gymImages.coachPortrait2,
+    label: 'Trainer Name — Coaching (Sample)',
+    alt: 'Portrait of a fitness trainer in athletic attire inside the studio',
+    description: 'Sample coaching profile image: replace with verified client trainer photography.',
+    category: 'Trainers',
+  },
+  {
+    id: 'gal-trainer-2',
+    src: gymImages.coachPortrait3,
+    label: '1-on-1 form guidance (Sample)',
+    alt: 'Trainer demonstrating proper dumbbell technique in the workout area',
+    description: 'Hands-on coaching cues for posture, joint alignment, and steady progression.',
+    category: 'Trainers',
+  },
+  {
+    id: 'gal-event-1',
+    src: gymImages.hero,
+    label: 'Weekend community lift (Sample Event)',
+    alt: 'Spacious gym training floor prepared for community group sessions',
+    description: 'Sample community event placeholder: showcase weekend challenges or member workshops.',
+    category: 'Events',
+  },
+  {
+    id: 'gal-transform-1',
+    src: gymImages.dumbbellSession,
+    label: 'Progress & milestone showcase (Sample)',
+    alt: 'Athlete training consistently with heavy dumbbells in the strength zone',
+    description:
+      'Demo Transformation Story placeholder: replace only with verified, client-consented member milestones.',
+    category: 'Transformation Stories',
+  },
+]

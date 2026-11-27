@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { getWhatsAppHref, siteConfig } from '@/config/site-config'
+import { getWhatsAppHref, gymConfig } from '@/data/gymConfig'
 import { attachButtonAnimations } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
+import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
+import { plansService } from '@/services/plansService'
 
 export default function ContactPage() {
-  usePageMeta(siteConfig.pageMeta.contact.title, siteConfig.pageMeta.contact.description)
+  usePageMeta(gymConfig.pageMeta.contact.title, gymConfig.pageMeta.contact.description)
 
   const [searchParams] = useSearchParams()
-  const initialPlan = searchParams.get('plan') || siteConfig.memberships[1].tier
   const { refreshScroll } = useSmoothScroll()
   const formAreaRef = useRef<HTMLDivElement>(null)
 
+  const { data: memberships } = useAsyncData(() => plansService.getAll(), [])
+
+  const initialPlan = searchParams.get('plan') || 'Standard'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phoneInput, setPhoneInput] = useState('')
@@ -23,12 +27,18 @@ export default function ContactPage() {
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
 
-  const { brand, contact, images, memberships } = siteConfig
+  const { brand, contact, images } = gymConfig
 
   useEffect(() => {
     const requestedPlan = searchParams.get('plan')
-    if (requestedPlan && memberships.some((item) => item.tier === requestedPlan)) {
-      setPlan(requestedPlan)
+    if (
+      requestedPlan &&
+      memberships?.some((item) => item.tier.toLowerCase() === requestedPlan.toLowerCase())
+    ) {
+      const matched = memberships.find(
+        (item) => item.tier.toLowerCase() === requestedPlan.toLowerCase(),
+      )
+      if (matched) setPlan(matched.tier)
     }
   }, [searchParams, memberships])
 
@@ -136,7 +146,7 @@ export default function ContactPage() {
                 <h3>Demo inquiry received</h3>
                 <p>
                   Thank you, {name}. Your sample inquiry for the <strong>{plan}</strong> membership has been recorded.
-                  In production, connect this form to your client’s email service or CRM.
+                  In production, connect this form to your ASP.NET Core Web API endpoint.
                 </p>
                 <button
                   type="button"
@@ -195,8 +205,8 @@ export default function ContactPage() {
                       value={plan}
                       onChange={(event) => setPlan(event.target.value)}
                     >
-                      {memberships.map((item) => (
-                        <option key={item.tier} value={item.tier}>
+                      {(memberships ?? []).map((item) => (
+                        <option key={item.id} value={item.tier}>
                           {item.tier} ({item.price})
                         </option>
                       ))}
@@ -213,7 +223,11 @@ export default function ContactPage() {
                     />
                   </div>
                 </div>
-                {error && <p className="form-error" role="alert">{error}</p>}
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
                 <div className="contact-actions">
                   <button type="submit" className="button button-primary">
                     Submit Inquiry <span>↗</span>

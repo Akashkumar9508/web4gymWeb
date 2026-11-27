@@ -1,7 +1,7 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BrandLogo } from '@/components/brand-logo'
-import { siteConfig } from '@/config/site-config'
+import { gymConfig } from '@/data/gymConfig'
 import {
   animateHeroEntrance,
   animateMobileMenu,
@@ -56,13 +56,13 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
         <a
           className="brand"
           href="#top"
-          aria-label={`${siteConfig.brand.name} home`}
+          aria-label={`${gymConfig.brand.name} home`}
           onClick={handleTopClick}
         >
           <BrandLogo />
         </a>
       ) : (
-        <Link className="brand" to="/" aria-label={`${siteConfig.brand.name} home`}>
+        <Link className="brand" to="/" aria-label={`${gymConfig.brand.name} home`}>
           <BrandLogo />
         </Link>
       )}
@@ -77,18 +77,22 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
         <span />
       </button>
       <nav className={menuOpen ? 'nav nav--open' : 'nav'}>
-        {siteConfig.navItems.map((item) => (
-          <Link
-            key={item.href}
-            to={item.href}
-            aria-current={pathname === item.href ? 'page' : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            {item.label}
-          </Link>
-        ))}
+        {gymConfig.navItems.map((item) => {
+          const isActive =
+            pathname === item.href || pathname.startsWith(`${item.href}/`)
+          return (
+            <Link
+              key={item.href}
+              to={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          )
+        })}
         <Link className="nav-cta" to="/contact" onClick={() => setMenuOpen(false)}>
-          {siteConfig.headerCtaLabel} <span>↗</span>
+          {gymConfig.headerCtaLabel} <span>↗</span>
         </Link>
       </nav>
     </header>
@@ -96,7 +100,7 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
 }
 
 export function SiteFooter({ isHome = false }: { isHome?: boolean }) {
-  const { brand, contact } = siteConfig
+  const { brand, contact, footerUtilityLinks } = gymConfig
   const { scrollTo } = useSmoothScroll()
 
   function handleBackToTop(event: MouseEvent<HTMLAnchorElement>) {
@@ -120,7 +124,7 @@ export function SiteFooter({ isHome = false }: { isHome?: boolean }) {
         <span>{brand.copyright}</span>
         <a href={contact.emailHref}>{contact.email}</a>
         <div className="footer-legal" aria-label="Legal and help links">
-          {siteConfig.footerUtilityLinks.map((item) => (
+          {footerUtilityLinks.map((item) => (
             <Link key={item.href} to={item.href}>
               {item.label}
             </Link>
@@ -153,13 +157,17 @@ export function RouteHero({
   title,
   emphasis,
   copy,
-  image = siteConfig.images.interior,
+  image = gymConfig.images.interior,
+  ctaLabel = 'Start your journey',
+  ctaTo = '/contact',
 }: {
   eyebrow: string
   title: string
   emphasis: string
   copy: string
   image?: string
+  ctaLabel?: string
+  ctaTo?: string
 }) {
   return (
     <section className="hero route-hero section-dark">
@@ -174,8 +182,8 @@ export function RouteHero({
         </h1>
         <p className="hero-copy">{copy}</p>
         <div className="hero-actions">
-          <Link className="button button-primary" to="/contact">
-            Start your journey <span>↗</span>
+          <Link className="button button-primary" to={ctaTo}>
+            {ctaLabel} <span>↗</span>
           </Link>
         </div>
       </div>
@@ -186,20 +194,28 @@ export function RouteHero({
 export function RouteLayout({
   children,
   deferGalleryReveal = false,
+  ready = true,
+  animationKey = 'default',
 }: {
   children: ReactNode
   deferGalleryReveal?: boolean
+  ready?: boolean
+  animationKey?: string | number
 }) {
   const mainRef = useRef<HTMLElement>(null)
+  const { refreshScroll } = useSmoothScroll()
 
   useGSAP(
     (_context, contextSafe) => {
+      if (!ready) return
+
       const mmHero = animateHeroEntrance(mainRef.current)
       const mmReveals = animateSectionReveals(mainRef.current, {
         includeGallery: !deferGalleryReveal,
       })
       const mmParallax = animateParallaxMedia(mainRef.current)
       const mmButtons = attachButtonAnimations(mainRef.current, contextSafe)
+      refreshScroll()
 
       return () => {
         mmHero?.revert()
@@ -208,7 +224,11 @@ export function RouteLayout({
         mmButtons?.revert()
       }
     },
-    { scope: mainRef },
+    {
+      scope: mainRef,
+      dependencies: [ready, animationKey, deferGalleryReveal],
+      revertOnUpdate: true,
+    },
   )
 
   return (

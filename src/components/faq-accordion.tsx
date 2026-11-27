@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { siteConfig } from '@/config/site-config'
 import { gsap, MOTION_QUERIES, useGSAP } from '@/lib/gsap'
+import { useAsyncData } from '@/lib/use-async-data'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
+import { faqService } from '@/services/faqService'
 
 interface FaqAccordionProps {
   sectionClassName?: string
@@ -21,10 +22,11 @@ export function FaqAccordion({
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   const listRef = useRef<HTMLDivElement>(null)
   const { refreshScroll } = useSmoothScroll()
+  const { data: faqs, loading, error, reload } = useAsyncData(() => faqService.getAll(), [])
 
   useEffect(() => {
     refreshScroll()
-  }, [openIndex, refreshScroll])
+  }, [openIndex, faqs, refreshScroll])
 
   useGSAP(
     () => {
@@ -56,38 +58,51 @@ export function FaqAccordion({
         <p>{copy}</p>
       </div>
 
-      <div className="faq-list" ref={listRef}>
-        {siteConfig.faqs.map((item, index) => {
-          const isOpen = openIndex === index
-          return (
-            <article
-              key={item.question}
-              className={`faq-item ${isOpen ? 'faq-item--open' : ''}`}
-            >
-              <button
-                type="button"
-                className="faq-trigger"
-                aria-expanded={isOpen}
-                aria-controls={`faq-panel-${index}`}
-                onClick={() => setOpenIndex(isOpen ? null : index)}
+      {loading && <p className="faq-status">Loading questions...</p>}
+
+      {error && (
+        <div className="faq-status" role="alert">
+          <p>{error}</p>
+          <button type="button" className="button button-primary" onClick={reload}>
+            Retry <span>↗</span>
+          </button>
+        </div>
+      )}
+
+      {faqs && faqs.length > 0 && (
+        <div className="faq-list" ref={listRef}>
+          {faqs.map((item, index) => {
+            const isOpen = openIndex === index
+            return (
+              <article
+                key={item.id}
+                className={`faq-item ${isOpen ? 'faq-item--open' : ''}`}
               >
-                <span className="faq-trigger-meta">
-                  <span className="faq-category">{item.category}</span>
-                  <span className="faq-question">{item.question}</span>
-                </span>
-                <span className="faq-icon" aria-hidden="true">
-                  +
-                </span>
-              </button>
-              {isOpen && (
-                <div id={`faq-panel-${index}`} className="faq-panel" role="region">
-                  <p>{item.answer}</p>
-                </div>
-              )}
-            </article>
-          )
-        })}
-      </div>
+                <button
+                  type="button"
+                  className="faq-trigger"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${index}`}
+                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                >
+                  <span className="faq-trigger-meta">
+                    <span className="faq-category">{item.category}</span>
+                    <span className="faq-question">{item.question}</span>
+                  </span>
+                  <span className="faq-icon" aria-hidden="true">
+                    +
+                  </span>
+                </button>
+                {isOpen && (
+                  <div id={`faq-panel-${index}`} className="faq-panel" role="region">
+                    <p>{item.answer}</p>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }

@@ -146,7 +146,7 @@ export function animateHeroEntrance(
     (context) => {
       const { isDesktop, reduceMotion } = context.conditions ?? {}
       const textTargets = scope.querySelectorAll(
-        '.hero .eyebrow, .hero h1, .hero-copy',
+        '.hero .eyebrow, .hero h1, .hero-copy, .breadcrumbs, .detail-meta-tags, .detail-summary h1, .detail-price-hero, .detail-lead',
       )
       const heroButtons = scope.querySelectorAll(
         '.hero-actions .button, .hero-actions .text-link',
@@ -259,6 +259,7 @@ export function animateSectionReveals(
           '.memberships .section-tag, .memberships .section-heading h2, .memberships .section-heading > p, .billing-toggle, .memberships-footer, ' +
           '.comparison-section .section-tag, .comparison-section .section-heading h2, .comparison-section .section-heading > p, .comparison-wrap, ' +
           '.equipment-catalog .section-tag, .equipment-catalog .section-heading h2, .equipment-catalog .filters button, ' +
+          '.detail-body .section-tag, .detail-panel h2, ' +
           '.faq-section .section-tag, .faq-section .section-heading h2, .faq-section .section-heading > p, ' +
           '.legal-section .section-tag, .legal-section h2, .legal-notice, ' +
           '.stats-section .section-tag, .stats-section h2, .stats-notice, ' +
@@ -272,6 +273,8 @@ export function animateSectionReveals(
         '.feature-card',
         '.membership-card',
         '.equipment-card',
+        '.program-card',
+        '.detail-panel',
         '.stat-card',
         '.faq-item',
         '.legal-block',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '@/components/gym-route'
-import { getWhatsAppHref, siteConfig } from '@/config/site-config'
+import { getWhatsAppHref, gymConfig } from '@/data/gymConfig'
 import {
   animateFilteredGallery,
   animateHeroEntrance,
@@ -11,13 +11,18 @@ import {
 } from '@/lib/animations'
 import { gsap, MOTION_QUERIES, useGSAP } from '@/lib/gsap'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
+import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
+import { GALLERY_CATEGORIES, galleryService } from '@/services/galleryService'
+import { plansService } from '@/services/plansService'
+import { programsService } from '@/services/programsService'
+import { testimonialsService } from '@/services/testimonialsService'
 
 export default function HomePage() {
-  usePageMeta(siteConfig.pageMeta.home.title, siteConfig.pageMeta.home.description)
+  usePageMeta(gymConfig.pageMeta.home.title, gymConfig.pageMeta.home.description)
 
   const [loaded, setLoaded] = useState(false)
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState<string>('All')
   const [hasFiltered, setHasFiltered] = useState(false)
   const [activeImage, setActiveImage] = useState<number | null>(null)
   const [quote, setQuote] = useState(0)
@@ -27,10 +32,30 @@ export default function HomePage() {
   const quoteRef = useRef<HTMLElement>(null)
 
   const { scrollTo, stop, start, refreshScroll } = useSmoothScroll()
-  const { brand, contact, gallery, home, images, memberships, programs, testimonials } = siteConfig
+  const { brand, contact, home, images } = gymConfig
+
+  const { data, loading } = useAsyncData(async () => {
+    const [programs, memberships, gallery, testimonials] = await Promise.all([
+      programsService.getAll(),
+      plansService.getAll(),
+      galleryService.getAll(),
+      testimonialsService.getAll(),
+    ])
+    return {
+      programs: programs.slice(0, 3),
+      memberships,
+      gallery: gallery.slice(0, 6),
+      testimonials,
+    }
+  }, [])
+
+  const programs = data?.programs ?? []
+  const memberships = data?.memberships ?? []
+  const gallery = data?.gallery ?? []
+  const testimonials = data?.testimonials ?? []
 
   const visibleGallery = useMemo(
-    () => (filter === 'all' ? gallery : gallery.filter((item) => item.category === filter)),
+    () => (filter === 'All' ? gallery : gallery.filter((item) => item.category === filter)),
     [filter, gallery],
   )
 
@@ -41,6 +66,7 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
+    if (!testimonials.length) return
     const timer = window.setInterval(
       () => setQuote((current) => (current + 1) % testimonials.length),
       6500,
@@ -72,14 +98,15 @@ export default function HomePage() {
     }
   }, [activeImage, start, stop])
 
-  // Page-level GSAP hero timeline, scroll reveals, button interactions, and selective desktop parallax.
   useGSAP(
     (_context, contextSafe) => {
+      if (loading) return
       const reduceMotion = window.matchMedia(MOTION_QUERIES.reduceMotion).matches
-      const mmHero = animateHeroEntrance(pageRef.current, { delay: reduceMotion ? 0 : 0.24 })
+      const mmHero = animateHeroEntrance(pageRef.current, { delay: reduceMotion ? 0 : 0.22 })
       const mmReveals = animateSectionReveals(pageRef.current)
       const mmParallax = animateParallaxMedia(pageRef.current)
       const mmButtons = attachButtonAnimations(pageRef.current, contextSafe)
+      refreshScroll()
 
       return () => {
         mmHero?.revert()
@@ -88,27 +115,25 @@ export default function HomePage() {
         mmButtons?.revert()
       }
     },
-    { scope: pageRef },
+    { scope: pageRef, dependencies: [loading], revertOnUpdate: true },
   )
 
-  // Re-animate gallery cards smoothly when category filters change and refresh ScrollTrigger.
   useGSAP(
     () => {
-      if (!hasFiltered) return
+      if (!hasFiltered || loading) return
       const mmGallery = animateFilteredGallery(galleryGridRef.current)
       refreshScroll()
       return () => {
         mmGallery?.revert()
       }
     },
-    { scope: galleryGridRef, dependencies: [filter, hasFiltered], revertOnUpdate: true },
+    { scope: galleryGridRef, dependencies: [filter, hasFiltered, loading], revertOnUpdate: true },
   )
 
-  // Subtle cross-fade transition when switching testimonial quotes.
   useGSAP(
     () => {
       const reduceMotion = window.matchMedia(MOTION_QUERIES.reduceMotion).matches
-      if (reduceMotion || !quoteRef.current) return
+      if (reduceMotion || !quoteRef.current || !testimonials.length) return
 
       const quoteNodes = quoteRef.current.querySelectorAll('blockquote, p')
       gsap.fromTo(
@@ -117,7 +142,7 @@ export default function HomePage() {
         { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' },
       )
     },
-    { scope: quoteRef, dependencies: [quote], revertOnUpdate: true },
+    { scope: quoteRef, dependencies: [quote, testimonials.length], revertOnUpdate: true },
   )
 
   function handleFilterSelect(item: string) {
@@ -229,7 +254,7 @@ export default function HomePage() {
                 <h3>{home.experience.accentCard.title}</h3>
                 <p>{home.experience.accentCard.text}</p>
               </div>
-              <Link className="text-link" to="/contact">
+              <Link className="text-link" to="/facilities">
                 {home.experience.accentCard.cta} <span>↗</span>
               </Link>
             </article>
@@ -276,12 +301,12 @@ export default function HomePage() {
           </div>
           <div className="program-list">
             {programs.map((program, index) => (
-              <Link key={program.title} to="/programs">
+              <Link key={program.id} to={`/programs/${program.slug}`}>
                 <article>
                   <span>0{index + 1}</span>
                   <div>
-                    <h3>{program.title}</h3>
-                    <p>{program.text}</p>
+                    <h3>{program.name}</h3>
+                    <p>{program.shortDescription}</p>
                   </div>
                   <b>↗</b>
                 </article>
@@ -304,21 +329,26 @@ export default function HomePage() {
           <div className="membership-grid">
             {memberships.map((plan) => (
               <article
-                key={plan.tier}
-                className={`membership-card ${'highlighted' in plan && plan.highlighted ? 'membership-card--featured' : ''}`}
+                key={plan.id}
+                className={`membership-card ${plan.highlighted ? 'membership-card--featured' : ''}`}
               >
                 <div>
                   <span className="membership-badge">{plan.badge}</span>
-                  <h3>{plan.tier}</h3>
+                  <h3>{plan.name}</h3>
                   <p className="membership-price">{plan.price}</p>
-                  <p className="membership-desc">{plan.description}</p>
+                  <p className="membership-desc">{plan.shortDescription}</p>
                 </div>
-                <Link
-                  className="button button-primary"
-                  to={`/contact?plan=${encodeURIComponent(plan.tier)}`}
-                >
-                  Choose {plan.tier} <span>↗</span>
-                </Link>
+                <div className="plan-card-actions">
+                  <Link className="button button-primary" to={`/plans/${plan.slug}`}>
+                    View Details <span>↗</span>
+                  </Link>
+                  <Link
+                    className="button button-outline"
+                    to={`/contact?plan=${encodeURIComponent(plan.tier)}`}
+                  >
+                    Choose {plan.tier} <span>↗</span>
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
@@ -341,7 +371,7 @@ export default function HomePage() {
               </h2>
             </div>
             <div className="filters">
-              {['all', 'space', 'strength', 'cardio', 'training'].map((item) => (
+              {GALLERY_CATEGORIES.slice(0, 5).map((item) => (
                 <button
                   type="button"
                   key={item}
@@ -358,10 +388,10 @@ export default function HomePage() {
               <button
                 type="button"
                 className={`gallery-item gallery-item--${index % 3}`}
-                key={item.src}
+                key={item.id}
                 onClick={() => setActiveImage(gallery.indexOf(item))}
               >
-                <img src={item.src} alt={item.label} loading="lazy" decoding="async" />
+                <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
                 <span>
                   {item.label} <b>↗</b>
                 </span>
@@ -370,24 +400,26 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="quote section-dark" ref={quoteRef}>
-          <div className="quote-mark">“</div>
-          <blockquote>{testimonials[quote].quote}</blockquote>
-          <p>
-            {testimonials[quote].author} <span>— {testimonials[quote].role}</span>
-          </p>
-          <div className="quote-dots">
-            {testimonials.map((_, index) => (
-              <button
-                type="button"
-                key={index}
-                aria-label={`Show testimonial ${index + 1}`}
-                className={index === quote ? 'dot-active' : ''}
-                onClick={() => setQuote(index)}
-              />
-            ))}
-          </div>
-        </section>
+        {testimonials.length > 0 && (
+          <section className="quote section-dark" ref={quoteRef}>
+            <div className="quote-mark">“</div>
+            <blockquote>{testimonials[quote]?.quote}</blockquote>
+            <p>
+              {testimonials[quote]?.author} <span>— {testimonials[quote]?.role}</span>
+            </p>
+            <div className="quote-dots">
+              {testimonials.map((_, index) => (
+                <button
+                  type="button"
+                  key={index}
+                  aria-label={`Show testimonial ${index + 1}`}
+                  className={index === quote ? 'dot-active' : ''}
+                  onClick={() => setQuote(index)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="contact">
           <div className="contact-image">
@@ -446,7 +478,7 @@ export default function HomePage() {
 
       <SiteFooter isHome />
 
-      {activeImage !== null && (
+      {activeImage !== null && gallery[activeImage] && (
         <div
           className="lightbox"
           role="dialog"
@@ -462,11 +494,14 @@ export default function HomePage() {
           >
             ×
           </button>
-          <img
-            src={gallery[activeImage].src}
-            alt={gallery[activeImage].label}
-            onClick={(event) => event.stopPropagation()}
-          />
+          <figure className="lightbox-figure" onClick={(event) => event.stopPropagation()}>
+            <img src={gallery[activeImage].src} alt={gallery[activeImage].alt} />
+            <figcaption className="lightbox-caption">
+              <span>{gallery[activeImage].category}</span>
+              <strong>{gallery[activeImage].label}</strong>
+              <p>{gallery[activeImage].description}</p>
+            </figcaption>
+          </figure>
         </div>
       )}
     </>
