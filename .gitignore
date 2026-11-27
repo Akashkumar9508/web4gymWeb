@@ -1,0 +1,15 @@
+# Dependencies
+node_modules
+
+# Production build
+dist
+dist-ssr
+*.local
+
+# Environment files
+.env*.local
+
+# OS files
+.DS_Store
+graphify-out
+.agents

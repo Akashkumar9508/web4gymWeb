@@ -1,0 +1,336 @@
+/* ==========================================================================
+   Centralized White-Label Gym Theme Configuration
+   --------------------------------------------------------------------------
+   To rebrand for a new gym client:
+   1. Switch `defaultTheme` in `src/config/site-config.ts` to one of the 5
+      ready-made presets (`red-black`, `blue-white`, `green-black`,
+      `orange-dark`, `purple-black`), OR
+   2. Override the CSS variables inside `:root` below to match the client's
+      exact brand colors. Every section, button, link, border, gradient,
+      header, and footer reads directly from these variables.
+   ========================================================================== */
+
+:root,
+[data-theme='red-black'] {
+  color-scheme: dark;
+  --theme-meta-color: #101010;
+
+  /* Brand Colors */
+  --color-primary: #d92638;
+  --color-secondary: #ffffff;
+  --color-accent: #ff4d5a;
+  --color-accent-on-dark: #ff4d5a;
+  --color-accent-on-light: #b91c1c;
+
+  /* Website Background & Surface Colors */
+  --color-background: #101010;
+  --color-surface: #1c1c1c;
+  --color-surface-elevated: #242424;
+
+  /* Alternating Editorial Section Colors (Light Sections) */
+  --color-section-bg: #f7f5f3;
+  --color-section-alt-bg: #edeae6;
+  --color-section-heading: #111111;
+  --color-section-text: #333333;
+  --color-section-muted: #57534e;
+  --color-section-border: rgba(17, 17, 17, 0.16);
+
+  /* Brand Accent Section Colors */
+  --color-brand-section-bg: var(--color-primary);
+  --color-brand-section-heading: #ffffff;
+  --color-brand-section-text: #fff5f5;
+  --color-brand-section-muted: #ffe4e6;
+  --color-brand-section-border: rgba(255, 255, 255, 0.3);
+
+  /* Text Colors (Dark Surfaces) */
+  --color-heading: #ffffff;
+  --color-text: #d4d4d4;
+  --color-muted: #a3a3a3;
+
+  /* UI Colors */
+  --color-button: var(--color-primary);
+  --color-button-text: #ffffff;
+  --color-button-dark-bg: #101010;
+  --color-button-dark-text: #ffffff;
+  --color-border: #333333;
+  --color-card-bg: #1a1a1a;
+  --color-card-border: rgba(255, 255, 255, 0.12);
+  --color-dot-inactive: #525252;
+
+  /* Navigation & Footer Colors */
+  --color-nav-bg: rgba(16, 16, 16, 0.94);
+  --color-nav-text: #ffffff;
+  --color-nav-muted: #cccccc;
+  --color-nav-border: rgba(255, 255, 255, 0.14);
+  --color-footer-bg: #101010;
+  --color-footer-text: #ffffff;
+  --color-footer-muted: #999999;
+
+  /* Effects & Gradients */
+  --color-hover: #b91c2b;
+  --color-hover-text: #ffffff;
+  --color-active: #991b27;
+  --color-focus-ring: rgba(255, 77, 90, 0.55);
+  --color-lightbox-bg: rgba(10, 10, 10, 0.95);
+  --color-preloader-bg: #101010;
+  --color-preloader-fg: var(--color-accent-on-dark);
+  --gradient-hero: linear-gradient(90deg, rgba(16, 16, 16, 0.9) 0%, rgba(16, 16, 16, 0.52) 50%, rgba(16, 16, 16, 0.18)),
+    linear-gradient(0deg, rgba(16, 16, 16, 0.65), transparent 45%);
+  --gradient-card-overlay: linear-gradient(transparent, rgba(16, 16, 16, 0.86));
+  --gradient-accent: linear-gradient(135deg, #d92638 0%, #b91c2b 100%);
+
+  /* Tailwind / UI Compatibility Aliases */
+  --background: var(--color-section-bg);
+  --foreground: var(--color-section-heading);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-button-text);
+  --radius: 0px;
+}
+
+/* Preset 2: Blue & White – Modern Fitness */
+[data-theme='blue-white'] {
+  color-scheme: light;
+  --theme-meta-color: #0f172a;
+
+  --color-primary: #2563eb;
+  --color-secondary: #ffffff;
+  --color-accent: #38bdf8;
+  --color-accent-on-dark: #60a5fa;
+  --color-accent-on-light: #1d4ed8;
+
+  --color-background: #ffffff;
+  --color-surface: #111827;
+  --color-surface-elevated: #1e293b;
+
+  --color-section-bg: #ffffff;
+  --color-section-alt-bg: #f1f5f9;
+  --color-section-heading: #0f172a;
+  --color-section-text: #334155;
+  --color-section-muted: #475569;
+  --color-section-border: rgba(15, 23, 42, 0.15);
+
+  --color-brand-section-bg: #2563eb;
+  --color-brand-section-heading: #ffffff;
+  --color-brand-section-text: #eff6ff;
+  --color-brand-section-muted: #dbeafe;
+  --color-brand-section-border: rgba(255, 255, 255, 0.28);
+
+  --color-heading: #ffffff;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+
+  --color-button: #2563eb;
+  --color-button-text: #ffffff;
+  --color-button-dark-bg: #0f172a;
+  --color-button-dark-text: #ffffff;
+  --color-border: #334155;
+  --color-card-bg: #1e293b;
+  --color-card-border: rgba(255, 255, 255, 0.14);
+  --color-dot-inactive: #64748b;
+
+  --color-nav-bg: rgba(15, 23, 42, 0.94);
+  --color-nav-text: #ffffff;
+  --color-nav-muted: #cbd5e1;
+  --color-nav-border: rgba(255, 255, 255, 0.15);
+  --color-footer-bg: #0f172a;
+  --color-footer-text: #ffffff;
+  --color-footer-muted: #94a3b8;
+
+  --color-hover: #1d4ed8;
+  --color-hover-text: #ffffff;
+  --color-active: #1e40af;
+  --color-focus-ring: rgba(37, 99, 235, 0.5);
+  --color-lightbox-bg: rgba(15, 23, 42, 0.95);
+  --color-preloader-bg: #0f172a;
+  --color-preloader-fg: #60a5fa;
+  --gradient-hero: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.54) 50%, rgba(15, 23, 42, 0.18)),
+    linear-gradient(0deg, rgba(15, 23, 42, 0.65), transparent 45%);
+  --gradient-card-overlay: linear-gradient(transparent, rgba(15, 23, 42, 0.86));
+  --gradient-accent: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+/* Preset 3: Green & Black – Strength & Performance */
+[data-theme='green-black'] {
+  color-scheme: dark;
+  --theme-meta-color: #090d0a;
+
+  --color-primary: #22c55e;
+  --color-secondary: #ffffff;
+  --color-accent: #4ade80;
+  --color-accent-on-dark: #4ade80;
+  --color-accent-on-light: #15803d;
+
+  --color-background: #090d0a;
+  --color-surface: #121a14;
+  --color-surface-elevated: #19241c;
+
+  --color-section-bg: #f3f7f4;
+  --color-section-alt-bg: #e6eee8;
+  --color-section-heading: #09110c;
+  --color-section-text: #1f2e24;
+  --color-section-muted: #435749;
+  --color-section-border: rgba(9, 17, 12, 0.16);
+
+  --color-brand-section-bg: #22c55e;
+  --color-brand-section-heading: #05160b;
+  --color-brand-section-text: #062110;
+  --color-brand-section-muted: #0a2e16;
+  --color-brand-section-border: rgba(5, 22, 11, 0.25);
+
+  --color-heading: #f8faf9;
+  --color-text: #d1ded5;
+  --color-muted: #8fa696;
+
+  --color-button: #22c55e;
+  --color-button-text: #05160b;
+  --color-button-dark-bg: #090d0a;
+  --color-button-dark-text: #f8faf9;
+  --color-border: #243328;
+  --color-card-bg: #141e16;
+  --color-card-border: rgba(255, 255, 255, 0.12);
+  --color-dot-inactive: #3e5243;
+
+  --color-nav-bg: rgba(9, 13, 10, 0.94);
+  --color-nav-text: #f8faf9;
+  --color-nav-muted: #c2d1c6;
+  --color-nav-border: rgba(255, 255, 255, 0.14);
+  --color-footer-bg: #090d0a;
+  --color-footer-text: #f8faf9;
+  --color-footer-muted: #8fa696;
+
+  --color-hover: #16a34a;
+  --color-hover-text: #05160b;
+  --color-active: #15803d;
+  --color-focus-ring: rgba(74, 222, 128, 0.55);
+  --color-lightbox-bg: rgba(5, 10, 6, 0.95);
+  --color-preloader-bg: #090d0a;
+  --color-preloader-fg: #4ade80;
+  --gradient-hero: linear-gradient(90deg, rgba(9, 13, 10, 0.9) 0%, rgba(9, 13, 10, 0.52) 50%, rgba(9, 13, 10, 0.18)),
+    linear-gradient(0deg, rgba(9, 13, 10, 0.65), transparent 45%);
+  --gradient-card-overlay: linear-gradient(transparent, rgba(9, 13, 10, 0.88));
+  --gradient-accent: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+}
+
+/* Preset 4: Orange & Dark – High Energy Fitness */
+[data-theme='orange-dark'] {
+  color-scheme: dark;
+  --theme-meta-color: #12100e;
+
+  --color-primary: #f97316;
+  --color-secondary: #ffffff;
+  --color-accent: #fb923c;
+  --color-accent-on-dark: #fb923c;
+  --color-accent-on-light: #c2410c;
+
+  --color-background: #12100e;
+  --color-surface: #1c1917;
+  --color-surface-elevated: #26221f;
+
+  --color-section-bg: #faf7f2;
+  --color-section-alt-bg: #f1ece4;
+  --color-section-heading: #14110f;
+  --color-section-text: #332d28;
+  --color-section-muted: #5c534b;
+  --color-section-border: rgba(20, 17, 15, 0.16);
+
+  --color-brand-section-bg: #f97316;
+  --color-brand-section-heading: #120b05;
+  --color-brand-section-text: #1f1106;
+  --color-brand-section-muted: #2c1608;
+  --color-brand-section-border: rgba(18, 11, 5, 0.25);
+
+  --color-heading: #ffffff;
+  --color-text: #d6d3d1;
+  --color-muted: #a8a29e;
+
+  --color-button: #f97316;
+  --color-button-text: #120b05;
+  --color-button-dark-bg: #12100e;
+  --color-button-dark-text: #ffffff;
+  --color-border: #332e2a;
+  --color-card-bg: #1c1917;
+  --color-card-border: rgba(255, 255, 255, 0.12);
+  --color-dot-inactive: #57534e;
+
+  --color-nav-bg: rgba(18, 16, 14, 0.94);
+  --color-nav-text: #ffffff;
+  --color-nav-muted: #d6d3d1;
+  --color-nav-border: rgba(255, 255, 255, 0.14);
+  --color-footer-bg: #12100e;
+  --color-footer-text: #ffffff;
+  --color-footer-muted: #a8a29e;
+
+  --color-hover: #ea580c;
+  --color-hover-text: #120b05;
+  --color-active: #c2410c;
+  --color-focus-ring: rgba(251, 146, 60, 0.55);
+  --color-lightbox-bg: rgba(14, 12, 10, 0.95);
+  --color-preloader-bg: #12100e;
+  --color-preloader-fg: #fb923c;
+  --gradient-hero: linear-gradient(90deg, rgba(18, 16, 14, 0.9) 0%, rgba(18, 16, 14, 0.52) 50%, rgba(18, 16, 14, 0.18)),
+    linear-gradient(0deg, rgba(18, 16, 14, 0.65), transparent 45%);
+  --gradient-card-overlay: linear-gradient(transparent, rgba(18, 16, 14, 0.88));
+  --gradient-accent: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+}
+
+/* Preset 5: Purple & Black – Premium Lifestyle */
+[data-theme='purple-black'] {
+  color-scheme: dark;
+  --theme-meta-color: #0c0a12;
+
+  --color-primary: #7c3aed;
+  --color-secondary: #ffffff;
+  --color-accent: #a78bfa;
+  --color-accent-on-dark: #a78bfa;
+  --color-accent-on-light: #6d28d9;
+
+  --color-background: #0c0a12;
+  --color-surface: #161221;
+  --color-surface-elevated: #201a30;
+
+  --color-section-bg: #f7f5fb;
+  --color-section-alt-bg: #ede9f7;
+  --color-section-heading: #141021;
+  --color-section-text: #2e2645;
+  --color-section-muted: #584d73;
+  --color-section-border: rgba(20, 16, 33, 0.16);
+
+  --color-brand-section-bg: #7c3aed;
+  --color-brand-section-heading: #ffffff;
+  --color-brand-section-text: #f5f3ff;
+  --color-brand-section-muted: #ede9fe;
+  --color-brand-section-border: rgba(255, 255, 255, 0.28);
+
+  --color-heading: #ffffff;
+  --color-text: #ddd6fe;
+  --color-muted: #a79ec2;
+
+  --color-button: #7c3aed;
+  --color-button-text: #ffffff;
+  --color-button-dark-bg: #0c0a12;
+  --color-button-dark-text: #ffffff;
+  --color-border: #2c2442;
+  --color-card-bg: #161221;
+  --color-card-border: rgba(255, 255, 255, 0.12);
+  --color-dot-inactive: #4c4169;
+
+  --color-nav-bg: rgba(12, 10, 18, 0.94);
+  --color-nav-text: #ffffff;
+  --color-nav-muted: #d1cbe6;
+  --color-nav-border: rgba(255, 255, 255, 0.14);
+  --color-footer-bg: #0c0a12;
+  --color-footer-text: #ffffff;
+  --color-footer-muted: #a79ec2;
+
+  --color-hover: #6d28d9;
+  --color-hover-text: #ffffff;
+  --color-active: #5b21b6;
+  --color-focus-ring: rgba(167, 139, 250, 0.55);
+  --color-lightbox-bg: rgba(10, 8, 16, 0.95);
+  --color-preloader-bg: #0c0a12;
+  --color-preloader-fg: #a78bfa;
+  --gradient-hero: linear-gradient(90deg, rgba(12, 10, 18, 0.92) 0%, rgba(12, 10, 18, 0.54) 50%, rgba(12, 10, 18, 0.18)),
+    linear-gradient(0deg, rgba(12, 10, 18, 0.65), transparent 45%);
+  --gradient-card-overlay: linear-gradient(transparent, rgba(12, 10, 18, 0.88));
+  --gradient-accent: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+}
