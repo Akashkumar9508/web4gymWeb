@@ -51,7 +51,10 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
   }
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header
+      className={menuOpen ? 'site-header site-header--open' : 'site-header'}
+      ref={headerRef}
+    >
       {isHome ? (
         <a
           className="brand"

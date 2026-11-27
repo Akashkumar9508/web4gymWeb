@@ -84,19 +84,28 @@ textarea:focus-visible {
 /* Header & Navigation */
 .site-header {
   align-items: center;
-  background: var(--color-nav-bg);
-  border-bottom: 1px solid var(--color-nav-border);
+  background: var(--gradient-nav);
+  border-bottom: 0;
   color: var(--color-nav-text);
   display: flex;
-  height: 78px;
+  height: 94px;
   justify-content: space-between;
   left: 0;
-  padding: 0 clamp(20px, 5vw, 72px);
+  padding: 0 clamp(20px, 5vw, 72px) 12px;
   position: absolute;
   top: 0;
   width: 100%;
   z-index: 20;
-  backdrop-filter: blur(8px);
+}
+
+.site-header--open {
+  background: var(--color-nav-bg);
+  border-bottom: 1px solid var(--color-nav-border);
+}
+
+.site-header .brand,
+.site-header .nav a:not(.nav-cta) {
+  text-shadow: 0 1px 12px var(--color-nav-bg);
 }
 
 .brand {
@@ -186,6 +195,7 @@ textarea:focus-visible {
   border: 1px solid var(--color-primary);
   color: var(--color-nav-text);
   padding: 13px 18px;
+  text-shadow: 0 1px 10px var(--color-nav-bg);
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
   white-space: nowrap;
 }
@@ -194,6 +204,7 @@ textarea:focus-visible {
   background: var(--color-button);
   border-color: var(--color-button);
   color: var(--color-button-text);
+  text-shadow: none;
 }
 
 .nav-cta span,
@@ -2269,7 +2280,8 @@ footer .brand {
 /* Tablet Adjustments */
 @media (max-width: 960px) {
   .site-header {
-    height: 70px;
+    height: 78px;
+    padding-bottom: 6px;
   }
 
   .menu-toggle {
@@ -2278,6 +2290,7 @@ footer .brand {
 
   .nav {
     align-items: stretch;
+    backdrop-filter: blur(10px);
     background: var(--color-nav-bg);
     border-bottom: 1px solid var(--color-nav-border);
     display: none;
@@ -2286,7 +2299,7 @@ footer .brand {
     left: 0;
     padding: 16px 22px 22px;
     position: absolute;
-    top: 70px;
+    top: 78px;
     width: 100%;
   }
 
@@ -2331,11 +2344,12 @@ footer .brand {
 /* Mobile Layout */
 @media (max-width: 768px) {
   .site-header {
-    height: 68px;
+    height: 74px;
+    padding-bottom: 6px;
   }
 
   .nav {
-    top: 68px;
+    top: 74px;
   }
 
   .hero {

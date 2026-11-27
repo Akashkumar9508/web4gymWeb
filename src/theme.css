@@ -59,6 +59,13 @@
 
   /* Navigation & Footer Colors */
   --color-nav-bg: rgba(16, 16, 16, 0.94);
+  --gradient-nav: linear-gradient(
+    180deg,
+    rgba(16, 16, 16, 0.88) 0%,
+    rgba(16, 16, 16, 0.56) 52%,
+    rgba(16, 16, 16, 0.18) 82%,
+    rgba(16, 16, 16, 0) 100%
+  );
   --color-nav-text: #ffffff;
   --color-nav-muted: #cccccc;
   --color-nav-border: rgba(255, 255, 255, 0.14);
@@ -74,7 +81,8 @@
   --color-lightbox-bg: rgba(10, 10, 10, 0.95);
   --color-preloader-bg: #101010;
   --color-preloader-fg: var(--color-accent-on-dark);
-  --gradient-hero: linear-gradient(90deg, rgba(16, 16, 16, 0.9) 0%, rgba(16, 16, 16, 0.52) 50%, rgba(16, 16, 16, 0.18)),
+  --gradient-hero: linear-gradient(180deg, rgba(16, 16, 16, 0.72) 0%, rgba(16, 16, 16, 0.34) 18%, rgba(16, 16, 16, 0) 38%),
+    linear-gradient(90deg, rgba(16, 16, 16, 0.9) 0%, rgba(16, 16, 16, 0.52) 50%, rgba(16, 16, 16, 0.18)),
     linear-gradient(0deg, rgba(16, 16, 16, 0.65), transparent 45%);
   --gradient-card-overlay: linear-gradient(transparent, rgba(16, 16, 16, 0.86));
   --gradient-accent: linear-gradient(135deg, #d92638 0%, #b91c2b 100%);
@@ -129,6 +137,13 @@
   --color-dot-inactive: #64748b;
 
   --color-nav-bg: rgba(15, 23, 42, 0.94);
+  --gradient-nav: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.88) 0%,
+    rgba(15, 23, 42, 0.56) 52%,
+    rgba(15, 23, 42, 0.18) 82%,
+    rgba(15, 23, 42, 0) 100%
+  );
   --color-nav-text: #ffffff;
   --color-nav-muted: #cbd5e1;
   --color-nav-border: rgba(255, 255, 255, 0.15);
@@ -143,7 +158,8 @@
   --color-lightbox-bg: rgba(15, 23, 42, 0.95);
   --color-preloader-bg: #0f172a;
   --color-preloader-fg: #60a5fa;
-  --gradient-hero: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.54) 50%, rgba(15, 23, 42, 0.18)),
+  --gradient-hero: linear-gradient(180deg, rgba(15, 23, 42, 0.74) 0%, rgba(15, 23, 42, 0.35) 18%, rgba(15, 23, 42, 0) 38%),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.54) 50%, rgba(15, 23, 42, 0.18)),
     linear-gradient(0deg, rgba(15, 23, 42, 0.65), transparent 45%);
   --gradient-card-overlay: linear-gradient(transparent, rgba(15, 23, 42, 0.86));
   --gradient-accent: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
@@ -191,6 +207,13 @@
   --color-dot-inactive: #3e5243;
 
   --color-nav-bg: rgba(9, 13, 10, 0.94);
+  --gradient-nav: linear-gradient(
+    180deg,
+    rgba(9, 13, 10, 0.88) 0%,
+    rgba(9, 13, 10, 0.56) 52%,
+    rgba(9, 13, 10, 0.18) 82%,
+    rgba(9, 13, 10, 0) 100%
+  );
   --color-nav-text: #f8faf9;
   --color-nav-muted: #c2d1c6;
   --color-nav-border: rgba(255, 255, 255, 0.14);
@@ -205,7 +228,8 @@
   --color-lightbox-bg: rgba(5, 10, 6, 0.95);
   --color-preloader-bg: #090d0a;
   --color-preloader-fg: #4ade80;
-  --gradient-hero: linear-gradient(90deg, rgba(9, 13, 10, 0.9) 0%, rgba(9, 13, 10, 0.52) 50%, rgba(9, 13, 10, 0.18)),
+  --gradient-hero: linear-gradient(180deg, rgba(9, 13, 10, 0.72) 0%, rgba(9, 13, 10, 0.34) 18%, rgba(9, 13, 10, 0) 38%),
+    linear-gradient(90deg, rgba(9, 13, 10, 0.9) 0%, rgba(9, 13, 10, 0.52) 50%, rgba(9, 13, 10, 0.18)),
     linear-gradient(0deg, rgba(9, 13, 10, 0.65), transparent 45%);
   --gradient-card-overlay: linear-gradient(transparent, rgba(9, 13, 10, 0.88));
   --gradient-accent: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
@@ -253,6 +277,13 @@
   --color-dot-inactive: #57534e;
 
   --color-nav-bg: rgba(18, 16, 14, 0.94);
+  --gradient-nav: linear-gradient(
+    180deg,
+    rgba(18, 16, 14, 0.88) 0%,
+    rgba(18, 16, 14, 0.56) 52%,
+    rgba(18, 16, 14, 0.18) 82%,
+    rgba(18, 16, 14, 0) 100%
+  );
   --color-nav-text: #ffffff;
   --color-nav-muted: #d6d3d1;
   --color-nav-border: rgba(255, 255, 255, 0.14);
@@ -267,7 +298,8 @@
   --color-lightbox-bg: rgba(14, 12, 10, 0.95);
   --color-preloader-bg: #12100e;
   --color-preloader-fg: #fb923c;
-  --gradient-hero: linear-gradient(90deg, rgba(18, 16, 14, 0.9) 0%, rgba(18, 16, 14, 0.52) 50%, rgba(18, 16, 14, 0.18)),
+  --gradient-hero: linear-gradient(180deg, rgba(18, 16, 14, 0.72) 0%, rgba(18, 16, 14, 0.34) 18%, rgba(18, 16, 14, 0) 38%),
+    linear-gradient(90deg, rgba(18, 16, 14, 0.9) 0%, rgba(18, 16, 14, 0.52) 50%, rgba(18, 16, 14, 0.18)),
     linear-gradient(0deg, rgba(18, 16, 14, 0.65), transparent 45%);
   --gradient-card-overlay: linear-gradient(transparent, rgba(18, 16, 14, 0.88));
   --gradient-accent: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
@@ -315,6 +347,13 @@
   --color-dot-inactive: #4c4169;
 
   --color-nav-bg: rgba(12, 10, 18, 0.94);
+  --gradient-nav: linear-gradient(
+    180deg,
+    rgba(12, 10, 18, 0.88) 0%,
+    rgba(12, 10, 18, 0.56) 52%,
+    rgba(12, 10, 18, 0.18) 82%,
+    rgba(12, 10, 18, 0) 100%
+  );
   --color-nav-text: #ffffff;
   --color-nav-muted: #d1cbe6;
   --color-nav-border: rgba(255, 255, 255, 0.14);
@@ -329,7 +368,8 @@
   --color-lightbox-bg: rgba(10, 8, 16, 0.95);
   --color-preloader-bg: #0c0a12;
   --color-preloader-fg: #a78bfa;
-  --gradient-hero: linear-gradient(90deg, rgba(12, 10, 18, 0.92) 0%, rgba(12, 10, 18, 0.54) 50%, rgba(12, 10, 18, 0.18)),
+  --gradient-hero: linear-gradient(180deg, rgba(12, 10, 18, 0.72) 0%, rgba(12, 10, 18, 0.34) 18%, rgba(12, 10, 18, 0) 38%),
+    linear-gradient(90deg, rgba(12, 10, 18, 0.92) 0%, rgba(12, 10, 18, 0.54) 50%, rgba(12, 10, 18, 0.18)),
     linear-gradient(0deg, rgba(12, 10, 18, 0.65), transparent 45%);
   --gradient-card-overlay: linear-gradient(transparent, rgba(12, 10, 18, 0.88));
   --gradient-accent: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
