@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { FaqAccordion } from '@/components/faq-accordion'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
 import { siteConfig } from '@/config/site-config'
 import { usePageMeta } from '@/lib/use-page-meta'
@@ -46,7 +47,7 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      <section className="memberships section-dark">
+      <section id="memberships" className="memberships section-dark">
         <div className="section-heading">
           <div>
             <div className="section-tag">02 / Sample memberships</div>
@@ -79,10 +80,26 @@ export default function ProgramsPage() {
             </article>
           ))}
         </div>
+        <div className="memberships-footer">
+          <p className="memberships-note">
+            Want to compare quarterly/annual options and a full benefit breakdown?
+          </p>
+          <Link className="text-link" to="/plans">
+            View full plans comparison <span>↗</span>
+          </Link>
+        </div>
       </section>
 
-      <section className="intro section-light">
-        <div className="section-tag">03 / Start here</div>
+      <FaqAccordion
+        sectionClassName="faq-section section-light"
+        tag="03 / Membership FAQ"
+        heading="Clear answers"
+        emphasis="before you join."
+        copy="Sample trial, beginner onboarding, and membership flexibility questions."
+      />
+
+      <section className="intro section-light section-light--alt">
+        <div className="section-tag">04 / Start here</div>
         <div className="intro-grid">
           <h2>
             Consistency is

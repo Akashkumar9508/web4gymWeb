@@ -119,6 +119,13 @@ export function SiteFooter({ isHome = false }: { isHome?: boolean }) {
       <div className="footer-meta">
         <span>{brand.copyright}</span>
         <a href={contact.emailHref}>{contact.email}</a>
+        <div className="footer-legal" aria-label="Legal and help links">
+          {siteConfig.footerUtilityLinks.map((item) => (
+            <Link key={item.href} to={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
         <div className="footer-socials" aria-label="Sample social links">
           {contact.socials.map((social) => (
             <a key={social.label} href={social.href} aria-label={`${social.label} (Demo link)`}>

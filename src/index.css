@@ -154,7 +154,7 @@ textarea:focus-visible {
   align-items: center;
   display: flex;
   font-size: 11px;
-  gap: clamp(16px, 2.8vw, 42px);
+  gap: clamp(14px, 1.9vw, 32px);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -419,7 +419,11 @@ h2 {
 .gallery,
 .quote,
 .memberships,
-.stats-section {
+.stats-section,
+.comparison-section,
+.equipment-catalog,
+.faq-section,
+.legal-section {
   padding: clamp(72px, 10vw, 140px) clamp(20px, 9vw, 140px);
 }
 
@@ -456,6 +460,7 @@ h2 {
 
 .lead,
 .section-heading > p,
+.section-heading > div:nth-child(2) > p,
 .equipment-copy > p,
 .contact-content > p {
   font-size: 16px;
@@ -612,7 +617,8 @@ h2 {
 }
 
 /* Programs & Facility List */
-.programs .section-heading > p {
+.programs .section-heading > p,
+.programs .section-heading > div:nth-child(2) > p {
   color: var(--color-brand-section-text);
 }
 
@@ -799,6 +805,342 @@ h2 {
   position: absolute;
 }
 
+.memberships-footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  margin-top: 38px;
+}
+
+.memberships-note {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Plan Billing Cycle Toggle & Comparison Matrix */
+.billing-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 38px;
+}
+
+.billing-chip {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  min-height: 44px;
+  padding: 12px 18px;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.billing-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-heading);
+}
+
+.billing-chip--active {
+  background: var(--color-button);
+  border-color: var(--color-button);
+  color: var(--color-button-text);
+}
+
+.membership-ideal {
+  color: var(--color-accent-on-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+.comparison-wrap {
+  margin-top: 56px;
+  overflow-x: auto;
+}
+
+.comparison-table {
+  border-collapse: collapse;
+  min-width: 600px;
+  width: 100%;
+}
+
+.comparison-table th,
+.comparison-table td {
+  border-bottom: 1px solid var(--color-section-border);
+  padding: 18px 16px;
+  text-align: left;
+}
+
+.comparison-table th {
+  color: var(--color-section-heading);
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.comparison-table th:not(:first-child),
+.comparison-table td:not(:first-child) {
+  text-align: center;
+  width: 16%;
+}
+
+.comparison-table td:first-child {
+  color: var(--color-section-text);
+  font-size: 14px;
+}
+
+.comparison-yes {
+  color: var(--color-accent-on-light);
+  display: inline-flex;
+  justify-content: center;
+}
+
+.comparison-no {
+  color: var(--color-section-muted);
+  display: inline-flex;
+  justify-content: center;
+  opacity: 0.55;
+}
+
+/* Equipment Catalog Grid */
+.equipment-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+
+.equipment-toolbar .filters {
+  justify-content: start;
+}
+
+.equipment-count {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.equipment-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 32px;
+}
+
+.equipment-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  transition: border-color 0.25s ease;
+}
+
+.equipment-card:hover {
+  border-color: var(--color-primary);
+}
+
+.equipment-card-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.equipment-zone {
+  color: var(--color-accent-on-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.equipment-qty {
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  text-transform: uppercase;
+}
+
+.equipment-card h3 {
+  color: var(--color-heading);
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 12px;
+}
+
+.equipment-card p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.section-dark .filters button {
+  color: var(--color-muted);
+}
+
+.section-dark .filters button:hover {
+  color: var(--color-heading);
+}
+
+.section-dark .filters .filter-active {
+  border-color: var(--color-accent-on-dark);
+  color: var(--color-heading);
+}
+
+/* FAQ Accordion */
+.faq-list {
+  border-top: 1px solid var(--color-section-border);
+  margin-top: 56px;
+}
+
+.section-dark .faq-list {
+  border-top-color: var(--color-border);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--color-section-border);
+}
+
+.section-dark .faq-item {
+  border-bottom-color: var(--color-border);
+}
+
+.faq-trigger {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--color-section-heading);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 24px 0;
+  text-align: left;
+  width: 100%;
+}
+
+.section-dark .faq-trigger {
+  color: var(--color-heading);
+}
+
+.faq-trigger-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.faq-category {
+  color: var(--color-accent-on-light);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.section-dark .faq-category {
+  color: var(--color-accent-on-dark);
+}
+
+.faq-question {
+  font-family: Georgia, serif;
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.faq-icon {
+  color: var(--color-accent-on-light);
+  flex-shrink: 0;
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.section-dark .faq-icon {
+  color: var(--color-accent-on-dark);
+}
+
+.faq-item--open .faq-icon {
+  transform: rotate(45deg);
+}
+
+.faq-panel {
+  padding: 0 0 24px;
+}
+
+.faq-panel p {
+  color: var(--color-section-text);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 720px;
+}
+
+.section-dark .faq-panel p {
+  color: var(--color-text);
+}
+
+/* Legal & Policy Pages */
+.legal-notice {
+  border: 1px solid var(--color-section-border);
+  color: var(--color-section-muted);
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-top: 22px;
+  padding: 10px 14px;
+  text-transform: uppercase;
+}
+
+.legal-blocks {
+  border-top: 1px solid var(--color-section-border);
+  margin-top: 48px;
+}
+
+.legal-block {
+  border-bottom: 1px solid var(--color-section-border);
+  padding: 32px 0;
+}
+
+.legal-block h3 {
+  color: var(--color-section-heading);
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+
+.legal-block p {
+  color: var(--color-section-text);
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0;
+  max-width: 740px;
+}
+
 /* Gallery & Filters */
 .gallery .section-heading {
   align-items: end;
@@ -948,9 +1290,14 @@ h2 {
 /* Contact & Inquiry Form */
 .contact {
   background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
   color: var(--color-heading);
   gap: 0;
   grid-template-columns: 1fr 1fr;
+}
+
+.contact--route {
+  border-top: 0;
 }
 
 .contact-image {
@@ -1019,6 +1366,27 @@ h2 {
 
 .contact-details a:hover {
   color: var(--color-accent-on-dark);
+}
+
+.contact-note {
+  color: var(--color-muted);
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.contact-legal-note {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+}
+
+.contact-legal-note a {
+  color: var(--color-heading);
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-underline-offset: 3px;
 }
 
 .contact-form {
@@ -1146,8 +1514,10 @@ footer .brand {
   color: var(--color-accent-on-dark);
 }
 
-.footer-socials {
+.footer-socials,
+.footer-legal {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
 }
 
@@ -1362,6 +1732,42 @@ footer .brand {
 
 /* Tablet Adjustments */
 @media (max-width: 960px) {
+  .site-header {
+    height: 70px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    align-items: stretch;
+    background: var(--color-nav-bg);
+    border-bottom: 1px solid var(--color-nav-border);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    left: 0;
+    padding: 16px 22px 22px;
+    position: absolute;
+    top: 70px;
+    width: 100%;
+  }
+
+  .nav--open {
+    display: flex;
+  }
+
+  .nav a:not(.nav-cta) {
+    min-height: 44px;
+    padding: 12px 0;
+  }
+
+  .nav-cta {
+    margin-top: 8px;
+    text-align: center;
+  }
+
   .intro-grid,
   .section-heading,
   .equipment,
@@ -1372,6 +1778,10 @@ footer .brand {
   .feature-grid--trainers,
   .membership-grid {
     grid-template-columns: 1fr;
+  }
+
+  .equipment-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .stats-grid {
@@ -1385,35 +1795,8 @@ footer .brand {
     height: 68px;
   }
 
-  .menu-toggle {
-    display: block;
-  }
-
   .nav {
-    align-items: stretch;
-    background: var(--color-nav-bg);
-    border-bottom: 1px solid var(--color-nav-border);
-    display: none;
-    flex-direction: column;
-    gap: 0;
-    left: 0;
-    padding: 16px 22px 22px;
-    position: absolute;
     top: 68px;
-    width: 100%;
-  }
-
-  .nav--open {
-    display: flex;
-  }
-
-  .nav a:not(.nav-cta) {
-    padding: 14px 0;
-  }
-
-  .nav-cta {
-    margin-top: 10px;
-    text-align: center;
   }
 
   .hero {
@@ -1515,7 +1898,8 @@ footer .brand {
     margin-top: 40px;
   }
 
-  .stats-grid {
+  .stats-grid,
+  .equipment-grid {
     grid-template-columns: 1fr;
   }
 

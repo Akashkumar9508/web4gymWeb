@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '@/components/gym-route'
-import { siteConfig } from '@/config/site-config'
+import { getWhatsAppHref, siteConfig } from '@/config/site-config'
 import {
   animateFilteredGallery,
   animateHeroEntrance,
@@ -27,7 +27,7 @@ export default function HomePage() {
   const quoteRef = useRef<HTMLElement>(null)
 
   const { scrollTo, stop, start, refreshScroll } = useSmoothScroll()
-  const { brand, contact, gallery, home, images, programs, testimonials } = siteConfig
+  const { brand, contact, gallery, home, images, memberships, programs, testimonials } = siteConfig
 
   const visibleGallery = useMemo(
     () => (filter === 'all' ? gallery : gallery.filter((item) => item.category === filter)),
@@ -245,7 +245,7 @@ export default function HomePage() {
               <span>{home.equipment.headingHighlight}</span>
             </h2>
             <p>{home.equipment.copy}</p>
-            <Link className="button button-dark" to="/facilities">
+            <Link className="button button-dark" to="/equipment">
               {home.equipment.cta} <span>↗</span>
             </Link>
           </div>
@@ -287,6 +287,48 @@ export default function HomePage() {
                 </article>
               </Link>
             ))}
+          </div>
+        </section>
+
+        <section id="memberships" className="memberships section-dark">
+          <div className="section-heading">
+            <div>
+              <div className="section-tag">{home.membershipsSection.tag}</div>
+              <h2>
+                {home.membershipsSection.headingLine1}{' '}
+                <em>{home.membershipsSection.headingEmphasis}</em>
+              </h2>
+            </div>
+            <p>{home.membershipsSection.copy}</p>
+          </div>
+          <div className="membership-grid">
+            {memberships.map((plan) => (
+              <article
+                key={plan.tier}
+                className={`membership-card ${'highlighted' in plan && plan.highlighted ? 'membership-card--featured' : ''}`}
+              >
+                <div>
+                  <span className="membership-badge">{plan.badge}</span>
+                  <h3>{plan.tier}</h3>
+                  <p className="membership-price">{plan.price}</p>
+                  <p className="membership-desc">{plan.description}</p>
+                </div>
+                <Link
+                  className="button button-primary"
+                  to={`/contact?plan=${encodeURIComponent(plan.tier)}`}
+                >
+                  Choose {plan.tier} <span>↗</span>
+                </Link>
+              </article>
+            ))}
+          </div>
+          <div className="memberships-footer">
+            <p className="memberships-note">
+              Not sure which tier fits your routine? Compare full inclusions and read our trial FAQ.
+            </p>
+            <Link className="text-link" to="/plans">
+              {home.membershipsSection.cta} <span>↗</span>
+            </Link>
           </div>
         </section>
 
@@ -369,6 +411,14 @@ export default function HomePage() {
               <Link className="button button-primary" to="/contact">
                 {home.contactSection.cta} <span>↗</span>
               </Link>
+              <a
+                className="button button-outline"
+                href={getWhatsAppHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {contact.whatsappLabel} <span>↗</span>
+              </a>
             </div>
             <div className="contact-details">
               <p>
@@ -376,6 +426,10 @@ export default function HomePage() {
                 {contact.addressLine1}
                 <br />
                 {contact.addressLine2}
+                <br />
+                <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer">
+                  {contact.mapsLabel} ↗
+                </a>
               </p>
               <p>
                 <small>Phone</small>

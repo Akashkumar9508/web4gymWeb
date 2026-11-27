@@ -80,7 +80,14 @@ export default function FacilitiesPage() {
               Space built for <em>consistency.</em>
             </h2>
           </div>
-          <p>Customize these facility highlights to showcase your client’s floor plan and amenities.</p>
+          <div>
+            <p>Customize these facility highlights to showcase your client’s floor plan and amenities.</p>
+            <div className="contact-actions">
+              <Link className="button button-dark" to="/equipment">
+                View full equipment list <span>↗</span>
+              </Link>
+            </div>
+          </div>
         </div>
         <div className="program-list">
           {facilities.map((facility, index) => (

@@ -17,8 +17,8 @@ export function animateNavbarEntrance(
 
   mm.add(
     {
-      isDesktop: MOTION_QUERIES.isDesktop,
-      isMobile: MOTION_QUERIES.isMobile,
+      isDesktop: MOTION_QUERIES.navDesktop,
+      isMobile: MOTION_QUERIES.navMobile,
       reduceMotion: MOTION_QUERIES.reduceMotion,
     },
     (context) => {
@@ -91,7 +91,7 @@ export function animateMobileMenu(scope: HTMLElement | null, isOpen: boolean) {
 
   mm.add(
     {
-      isMobile: MOTION_QUERIES.isMobile,
+      isMobile: MOTION_QUERIES.navMobile,
       reduceMotion: MOTION_QUERIES.reduceMotion,
     },
     (context) => {
@@ -139,8 +139,8 @@ export function animateHeroEntrance(
 
   mm.add(
     {
-      isDesktop: MOTION_QUERIES.isDesktop,
-      isMobile: MOTION_QUERIES.isMobile,
+      isDesktop: MOTION_QUERIES.navDesktop,
+      isMobile: MOTION_QUERIES.navMobile,
       reduceMotion: MOTION_QUERIES.reduceMotion,
     },
     (context) => {
@@ -244,8 +244,8 @@ export function animateSectionReveals(
 
   mm.add(
     {
-      isDesktop: MOTION_QUERIES.isDesktop,
-      isMobile: MOTION_QUERIES.isMobile,
+      isDesktop: MOTION_QUERIES.navDesktop,
+      isMobile: MOTION_QUERIES.navMobile,
       reduceMotion: MOTION_QUERIES.reduceMotion,
     },
     (context) => {
@@ -256,7 +256,11 @@ export function animateSectionReveals(
           '.experience .section-tag, .experience .section-heading h2, .experience .section-heading > p, ' +
           '.equipment .section-tag, .equipment h2, .equipment-copy > p, .equipment .button, ' +
           '.programs .section-tag, .programs .section-heading h2, .programs .section-heading > p, ' +
-          '.memberships .section-tag, .memberships .section-heading h2, .memberships .section-heading > p, ' +
+          '.memberships .section-tag, .memberships .section-heading h2, .memberships .section-heading > p, .billing-toggle, .memberships-footer, ' +
+          '.comparison-section .section-tag, .comparison-section .section-heading h2, .comparison-section .section-heading > p, .comparison-wrap, ' +
+          '.equipment-catalog .section-tag, .equipment-catalog .section-heading h2, .equipment-catalog .filters button, ' +
+          '.faq-section .section-tag, .faq-section .section-heading h2, .faq-section .section-heading > p, ' +
+          '.legal-section .section-tag, .legal-section h2, .legal-notice, ' +
           '.stats-section .section-tag, .stats-section h2, .stats-notice, ' +
           '.gallery .section-tag, .gallery .section-heading h2, .gallery .filters button, .gallery-actions, ' +
           '.quote-mark, .quote blockquote, .quote p, .quote-dots, ' +
@@ -267,7 +271,10 @@ export function animateSectionReveals(
       const cardSelectors = [
         '.feature-card',
         '.membership-card',
+        '.equipment-card',
         '.stat-card',
+        '.faq-item',
+        '.legal-block',
         '.program-list a',
         '.equipment-image',
         ...(includeGallery ? ['.gallery-item'] : []),
@@ -338,6 +345,8 @@ export function animateSectionReveals(
   return mm
 }
 
+const boundButtons = new WeakSet<HTMLElement>()
+
 /**
  * Attaches smooth GPU-composited hover lift, press recoil, and arrow nudge
  * animations to buttons and action links on fine-pointer devices.
@@ -369,6 +378,8 @@ export function attachButtonAnimations(
       const cleanups: Array<() => void> = []
 
       for (const btn of buttons) {
+        if (boundButtons.has(btn)) continue
+        boundButtons.add(btn)
         const arrow = btn.querySelector<HTMLElement>('span')
         const isDownArrow = arrow?.textContent?.trim() === '↓'
         const isTextLink = btn.classList.contains('text-link')
@@ -437,6 +448,7 @@ export function attachButtonAnimations(
         btn.addEventListener('pointerup', onUp)
 
         cleanups.push(() => {
+          boundButtons.delete(btn)
           btn.removeEventListener('pointerenter', onEnter)
           btn.removeEventListener('pointerleave', onLeave)
           btn.removeEventListener('pointerdown', onDown)
@@ -579,9 +591,12 @@ export function animateParallaxMedia(scope: HTMLElement | null) {
 }
 
 /**
- * Re-animates filtered gallery items cleanly on user category interaction.
+ * Re-animates filtered cards or gallery items cleanly on category/filter interaction.
  */
-export function animateFilteredGallery(scope: HTMLElement | null) {
+export function animateFilteredItems(
+  scope: HTMLElement | null,
+  selector = '.gallery-item',
+) {
   if (!scope) return
 
   const mm = gsap.matchMedia()
@@ -594,7 +609,7 @@ export function animateFilteredGallery(scope: HTMLElement | null) {
     },
     (context) => {
       const { isDesktop, reduceMotion } = context.conditions ?? {}
-      const items = gsap.utils.toArray<HTMLElement>('.gallery-item', scope)
+      const items = gsap.utils.toArray<HTMLElement>(selector, scope)
       if (!items.length) return
 
       if (reduceMotion) {
@@ -604,12 +619,12 @@ export function animateFilteredGallery(scope: HTMLElement | null) {
 
       gsap.fromTo(
         items,
-        { autoAlpha: 0, y: isDesktop ? 18 : 12 },
+        { autoAlpha: 0, y: isDesktop ? 16 : 10 },
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.45,
-          stagger: 0.05,
+          duration: 0.42,
+          stagger: Math.min(0.045, 0.3 / Math.max(items.length, 1)),
           ease: 'power2.out',
           clearProps: 'transform',
         },
@@ -619,4 +634,11 @@ export function animateFilteredGallery(scope: HTMLElement | null) {
   )
 
   return mm
+}
+
+/**
+ * Re-animates filtered gallery items cleanly on user category interaction.
+ */
+export function animateFilteredGallery(scope: HTMLElement | null) {
+  return animateFilteredItems(scope, '.gallery-item')
 }

@@ -13,6 +13,8 @@ gsap.defaults({
 export const MOTION_QUERIES = {
   isDesktop: '(min-width: 769px)',
   isMobile: '(max-width: 768px)',
+  navDesktop: '(min-width: 961px)',
+  navMobile: '(max-width: 960px)',
   reduceMotion: '(prefers-reduced-motion: reduce)',
   canHover: '(hover: hover) and (pointer: fine)',
 } as const

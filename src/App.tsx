@@ -5,10 +5,15 @@ import { SmoothScrollProvider, useSmoothScroll } from '@/lib/smooth-scroll'
 import { ThemeProvider } from '@/lib/theme-context'
 import AboutPage from '@/pages/AboutPage'
 import ContactPage from '@/pages/ContactPage'
+import EquipmentPage from '@/pages/EquipmentPage'
 import FacilitiesPage from '@/pages/FacilitiesPage'
+import FaqPage from '@/pages/FaqPage'
 import GalleryPage from '@/pages/GalleryPage'
 import HomePage from '@/pages/HomePage'
+import PlansPage from '@/pages/PlansPage'
+import PrivacyPage from '@/pages/PrivacyPage'
 import ProgramsPage from '@/pages/ProgramsPage'
+import TermsPage from '@/pages/TermsPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -36,7 +41,12 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/facilities" element={<FacilitiesPage />} />
             <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/plans" element={<PlansPage />} />
+            <Route path="/equipment" element={<EquipmentPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

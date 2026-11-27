@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { siteConfig } from '@/config/site-config'
+import { getWhatsAppHref, siteConfig } from '@/config/site-config'
+import { attachButtonAnimations } from '@/lib/animations'
+import { useGSAP } from '@/lib/gsap'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { usePageMeta } from '@/lib/use-page-meta'
 
@@ -11,6 +13,7 @@ export default function ContactPage() {
   const [searchParams] = useSearchParams()
   const initialPlan = searchParams.get('plan') || siteConfig.memberships[1].tier
   const { refreshScroll } = useSmoothScroll()
+  const formAreaRef = useRef<HTMLDivElement>(null)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -32,6 +35,16 @@ export default function ContactPage() {
   useEffect(() => {
     refreshScroll()
   }, [submitted, refreshScroll])
+
+  useGSAP(
+    (_context, contextSafe) => {
+      const mmButtons = attachButtonAnimations(formAreaRef.current, contextSafe)
+      return () => {
+        mmButtons?.revert()
+      }
+    },
+    { scope: formAreaRef, dependencies: [submitted], revertOnUpdate: true },
+  )
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -71,11 +84,19 @@ export default function ContactPage() {
             <em>first move.</em>
           </h2>
           <p>
-            Visit us at {contact.address}. Call {contact.phone} or email {contact.email} to schedule your gym tour or
-            trial session.
+            Visit us at {contact.address}. Message on WhatsApp, call {contact.phone}, or email {contact.email} to
+            schedule your gym tour or trial session.
           </p>
           <div className="contact-actions">
-            <a className="button button-primary" href={contact.phoneHref}>
+            <a
+              className="button button-primary"
+              href={getWhatsAppHref(plan)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {contact.whatsappLabel} <span>↗</span>
+            </a>
+            <a className="button button-outline" href={contact.phoneHref}>
               Call {contact.phone} <span>↗</span>
             </a>
             <a className="button button-outline" href={contact.emailHref}>
@@ -85,10 +106,15 @@ export default function ContactPage() {
 
           <div className="contact-details">
             <p>
-              <small>Address</small>
+              <small>Address & Directions</small>
               {contact.addressLine1}
               <br />
               {contact.addressLine2}
+              <br />
+              <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer">
+                {contact.mapsLabel} ↗
+              </a>
+              <span className="contact-note">{contact.landmarkNote}</span>
             </p>
             <p>
               <small>Email & Phone</small>
@@ -104,96 +130,102 @@ export default function ContactPage() {
             </p>
           </div>
 
-          {submitted ? (
-            <div className="form-success" role="status">
-              <h3>Demo inquiry received</h3>
-              <p>
-                Thank you, {name}. Your sample inquiry for the <strong>{plan}</strong> membership has been recorded.
-                In production, connect this form to your client’s email service or CRM.
-              </p>
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => {
-                  setSubmitted(false)
-                  setName('')
-                  setEmail('')
-                  setPhoneInput('')
-                  setMessage('')
-                }}
-              >
-                Send another inquiry <span>↗</span>
-              </button>
-            </div>
-          ) : (
-            <form className="contact-form" onSubmit={handleSubmit} noValidate>
-              <h3>Book a trial or request membership info</h3>
-              <div className="form-grid">
-                <div className="form-field">
-                  <label htmlFor="contact-name">Full Name</label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    placeholder="Demo Customer Name"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="contact-email">Email Address</label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    placeholder={contact.email}
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="contact-phone">Phone Number</label>
-                  <input
-                    id="contact-phone"
-                    type="tel"
-                    placeholder={contact.phone}
-                    value={phoneInput}
-                    onChange={(event) => setPhoneInput(event.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="contact-plan">Membership Plan</label>
-                  <select
-                    id="contact-plan"
-                    value={plan}
-                    onChange={(event) => setPlan(event.target.value)}
-                  >
-                    {memberships.map((item) => (
-                      <option key={item.tier} value={item.tier}>
-                        {item.tier} ({item.price})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-field form-field--full">
-                  <label htmlFor="contact-message">Fitness Goals / Message</label>
-                  <textarea
-                    id="contact-message"
-                    rows={3}
-                    placeholder="Tell us what training program or schedule you are looking for..."
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                  />
-                </div>
-              </div>
-              {error && <p className="form-error" role="alert">{error}</p>}
-              <div className="contact-actions">
-                <button type="submit" className="button button-primary">
-                  Submit Inquiry <span>↗</span>
+          <div ref={formAreaRef}>
+            {submitted ? (
+              <div className="form-success" role="status">
+                <h3>Demo inquiry received</h3>
+                <p>
+                  Thank you, {name}. Your sample inquiry for the <strong>{plan}</strong> membership has been recorded.
+                  In production, connect this form to your client’s email service or CRM.
+                </p>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => {
+                    setSubmitted(false)
+                    setName('')
+                    setEmail('')
+                    setPhoneInput('')
+                    setMessage('')
+                  }}
+                >
+                  Send another inquiry <span>↗</span>
                 </button>
               </div>
-            </form>
-          )}
+            ) : (
+              <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                <h3>Book a trial or request membership info</h3>
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label htmlFor="contact-name">Full Name</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      placeholder="Demo Customer Name"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="contact-email">Email Address</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      placeholder={contact.email}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="contact-phone">Phone / WhatsApp</label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      placeholder={contact.phone}
+                      value={phoneInput}
+                      onChange={(event) => setPhoneInput(event.target.value)}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="contact-plan">Membership Plan</label>
+                    <select
+                      id="contact-plan"
+                      value={plan}
+                      onChange={(event) => setPlan(event.target.value)}
+                    >
+                      {memberships.map((item) => (
+                        <option key={item.tier} value={item.tier}>
+                          {item.tier} ({item.price})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-field form-field--full">
+                    <label htmlFor="contact-message">Fitness Goals / Message</label>
+                    <textarea
+                      id="contact-message"
+                      rows={3}
+                      placeholder="Tell us what training program or schedule you are looking for..."
+                      value={message}
+                      onChange={(event) => setMessage(event.target.value)}
+                    />
+                  </div>
+                </div>
+                {error && <p className="form-error" role="alert">{error}</p>}
+                <div className="contact-actions">
+                  <button type="submit" className="button button-primary">
+                    Submit Inquiry <span>↗</span>
+                  </button>
+                </div>
+                <p className="contact-legal-note">
+                  {contact.responsePromise} By submitting, you acknowledge our{' '}
+                  <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms & Conditions</Link>.
+                </p>
+              </form>
+            )}
+          </div>
         </div>
       </section>
     </RouteLayout>
