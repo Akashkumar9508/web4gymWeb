@@ -2,16 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState } from '@/components/data-state'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
 import { animateFilteredGallery } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { GALLERY_CATEGORIES, galleryService } from '@/services/galleryService'
 
 export default function Gallery() {
-  usePageMeta(gymConfig.pageMeta.gallery.title, gymConfig.pageMeta.gallery.description)
+  const { config } = useSiteConfig()
+  usePageMeta(
+    config.pageMeta.gallery.title,
+    config.pageMeta.gallery.description,
+    config.seo.keywords,
+  )
 
   const [filter, setFilter] = useState<string>('All')
   const [hasFiltered, setHasFiltered] = useState(false)
@@ -76,11 +81,11 @@ export default function Gallery() {
       deferGalleryReveal={hasFiltered}
     >
       <RouteHero
-        eyebrow={`Inside ${gymConfig.brand.name}`}
+        eyebrow={`Inside ${config.brand.name}`}
         title="See it for"
         emphasis="yourself."
         copy="Explore gym interiors, equipment stations, workout sessions, coaches, community events, and sample progress highlights."
-        image={gymConfig.images.galleryHero}
+        image={config.images.galleryHero}
       />
 
       {loading && <LoadingState label="Loading gallery..." />}

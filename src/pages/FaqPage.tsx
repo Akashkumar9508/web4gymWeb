@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { FaqAccordion } from '@/components/faq-accordion'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { getWhatsAppHref, siteConfig } from '@/config/site-config'
+import { getWhatsAppHref } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { usePageMeta } from '@/lib/use-page-meta'
 
 export default function FaqPage() {
-  usePageMeta(siteConfig.pageMeta.faq.title, siteConfig.pageMeta.faq.description)
-
-  const { brand, contact, images } = siteConfig
+  const { config } = useSiteConfig()
+  const { brand, contact, images, pageMeta, seo } = config
+  usePageMeta(pageMeta.faq.title, pageMeta.faq.description, seo.keywords)
 
   return (
     <RouteLayout>
@@ -45,7 +46,7 @@ export default function FaqPage() {
               </Link>
               <a
                 className="button button-outline"
-                href={getWhatsAppHref()}
+                href={getWhatsAppHref(undefined, config)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

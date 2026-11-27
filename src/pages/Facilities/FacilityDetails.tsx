@@ -3,12 +3,13 @@ import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { ErrorState, LoadingState, NotFoundState } from '@/components/data-state'
 import { RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { facilitiesService } from '@/services/facilitiesService'
 
 export default function FacilityDetails() {
+  const { config } = useSiteConfig()
   const { slug = '' } = useParams()
   const [selectedImage, setSelectedImage] = useState<string>('')
 
@@ -31,9 +32,10 @@ export default function FacilityDetails() {
 
   usePageMeta(
     facility
-      ? `${facility.name} | Facilities | ${gymConfig.brand.name}`
-      : `Facility Details | ${gymConfig.brand.name}`,
-    facility ? facility.shortDescription : gymConfig.pageMeta.facilities.description,
+      ? `${facility.name} | Facilities | ${config.brand.name}`
+      : `Facility Details | ${config.brand.name}`,
+    facility ? facility.shortDescription : config.pageMeta.facilities.description,
+    config.seo.keywords,
   )
 
   const allPhotos = facility

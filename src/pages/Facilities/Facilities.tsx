@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
 import { ErrorState, LoadingState } from '@/components/data-state'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { facilitiesService } from '@/services/facilitiesService'
 
 export default function Facilities() {
-  usePageMeta(gymConfig.pageMeta.facilities.title, gymConfig.pageMeta.facilities.description)
+  const { config } = useSiteConfig()
+  usePageMeta(
+    config.pageMeta.facilities.title,
+    config.pageMeta.facilities.description,
+    config.seo.keywords,
+  )
 
   const { data: facilities, loading, error, reload } = useAsyncData(
     () => facilitiesService.getAll(),
@@ -21,7 +26,7 @@ export default function Facilities() {
         title="Everything you need."
         emphasis="Nothing in your way."
         copy="Commercial strength floors, daylight cardio studios, personal training zones, locker rooms, showers, and parking."
-        image={gymConfig.images.facilitiesHero}
+        image={config.images.facilitiesHero}
       />
 
       {loading && <LoadingState label="Loading gym facilities..." />}
@@ -42,7 +47,7 @@ export default function Facilities() {
             <div className="feature-grid">
               <article className="feature-card feature-card--large">
                 <img
-                  src={gymConfig.images.facilitiesStrength}
+                  src={config.images.facilitiesStrength}
                   alt="Strength training zone with Olympic barbells and racks"
                   width={1000}
                   height={800}
@@ -57,7 +62,7 @@ export default function Facilities() {
               </article>
               <article className="feature-card">
                 <img
-                  src={gymConfig.images.facilitiesCardio}
+                  src={config.images.facilitiesCardio}
                   alt="Treadmills and conditioning machines in the cardio studio"
                   width={700}
                   height={800}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '@/components/gym-route'
-import { getWhatsAppHref, gymConfig } from '@/data/gymConfig'
+import { getWhatsAppHref } from '@/data/gymConfig'
 import {
   animateFilteredGallery,
   animateHeroEntrance,
@@ -10,6 +10,7 @@ import {
   attachButtonAnimations,
 } from '@/lib/animations'
 import { gsap, MOTION_QUERIES, useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
@@ -19,7 +20,9 @@ import { programsService } from '@/services/programsService'
 import { testimonialsService } from '@/services/testimonialsService'
 
 export default function HomePage() {
-  usePageMeta(gymConfig.pageMeta.home.title, gymConfig.pageMeta.home.description)
+  const { config } = useSiteConfig()
+  const { brand, contact, home, images, pageMeta, seo } = config
+  usePageMeta(pageMeta.home.title, pageMeta.home.description, seo.keywords)
 
   const [loaded, setLoaded] = useState(false)
   const [filter, setFilter] = useState<string>('All')
@@ -32,7 +35,6 @@ export default function HomePage() {
   const quoteRef = useRef<HTMLElement>(null)
 
   const { scrollTo, stop, start, refreshScroll } = useSmoothScroll()
-  const { brand, contact, home, images } = gymConfig
 
   const { data, loading } = useAsyncData(async () => {
     const [programs, memberships, gallery, testimonials] = await Promise.all([
@@ -445,7 +447,7 @@ export default function HomePage() {
               </Link>
               <a
                 className="button button-outline"
-                href={getWhatsAppHref()}
+                href={getWhatsAppHref(undefined, config)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

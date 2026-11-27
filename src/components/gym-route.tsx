@@ -1,7 +1,7 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BrandLogo } from '@/components/brand-logo'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import {
   animateHeroEntrance,
   animateMobileMenu,
@@ -18,6 +18,7 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
   const headerRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const { scrollTo } = useSmoothScroll()
+  const { config } = useSiteConfig()
 
   useGSAP(
     (_context, contextSafe) => {
@@ -59,13 +60,13 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
         <a
           className="brand"
           href="#top"
-          aria-label={`${gymConfig.brand.name} home`}
+          aria-label={`${config.brand.name} home`}
           onClick={handleTopClick}
         >
           <BrandLogo />
         </a>
       ) : (
-        <Link className="brand" to="/" aria-label={`${gymConfig.brand.name} home`}>
+        <Link className="brand" to="/" aria-label={`${config.brand.name} home`}>
           <BrandLogo />
         </Link>
       )}
@@ -80,7 +81,7 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
         <span />
       </button>
       <nav className={menuOpen ? 'nav nav--open' : 'nav'}>
-        {gymConfig.navItems.map((item) => {
+        {config.navItems.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`)
           return (
@@ -95,7 +96,7 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
           )
         })}
         <Link className="nav-cta" to="/contact" onClick={() => setMenuOpen(false)}>
-          {gymConfig.headerCtaLabel} <span>↗</span>
+          {config.headerCtaLabel} <span>↗</span>
         </Link>
       </nav>
     </header>
@@ -103,7 +104,8 @@ export function SiteHeader({ isHome = false }: { isHome?: boolean }) {
 }
 
 export function SiteFooter({ isHome = false }: { isHome?: boolean }) {
-  const { brand, contact, footerUtilityLinks } = gymConfig
+  const { config } = useSiteConfig()
+  const { brand, contact, footerUtilityLinks } = config
   const { scrollTo } = useSmoothScroll()
 
   function handleBackToTop(event: MouseEvent<HTMLAnchorElement>) {
@@ -160,7 +162,7 @@ export function RouteHero({
   title,
   emphasis,
   copy,
-  image = gymConfig.images.interior,
+  image,
   ctaLabel = 'Start your journey',
   ctaTo = '/contact',
 }: {
@@ -172,9 +174,12 @@ export function RouteHero({
   ctaLabel?: string
   ctaTo?: string
 }) {
+  const { config } = useSiteConfig()
+  const resolvedImage = image || config.images.interior
+
   return (
     <section className="hero route-hero section-dark">
-      <div className="hero-image" style={{ backgroundImage: `url(${image})` }} />
+      <div className="hero-image" style={{ backgroundImage: `url(${resolvedImage})` }} />
       <div className="hero-overlay" />
       <div className="hero-content">
         <p className="eyebrow">{eyebrow}</p>

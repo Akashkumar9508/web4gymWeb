@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { siteConfig } from '@/config/site-config'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { usePageMeta } from '@/lib/use-page-meta'
 
 export default function TermsPage() {
-  usePageMeta(siteConfig.pageMeta.terms.title, siteConfig.pageMeta.terms.description)
-
-  const { brand, images, legal } = siteConfig
+  const { config } = useSiteConfig()
+  const { brand, images, legal, pageMeta, seo } = config
+  usePageMeta(pageMeta.terms.title, pageMeta.terms.description, seo.keywords)
 
   return (
     <RouteLayout>

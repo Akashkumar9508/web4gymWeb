@@ -1,13 +1,21 @@
-import { trainersData } from '@/data/trainers'
-import { resolveStatic } from '@/services/apiClient'
+import { collectionRepositories, sortByDisplayOrder } from '@/services/repository'
 import type { TrainerProfileDto } from '@/types/gym'
 
+function filterVisible(items: TrainerProfileDto[]): TrainerProfileDto[] {
+  return sortByDisplayOrder(items.filter((item) => item.visible !== false))
+}
+
 export const trainersService = {
-  getAll: async (): Promise<TrainerProfileDto[]> => resolveStatic(trainersData),
+  getAll: async (): Promise<TrainerProfileDto[]> =>
+    filterVisible(await collectionRepositories.trainers.getAll()),
 
-  getByIds: async (ids: readonly string[]): Promise<TrainerProfileDto[]> =>
-    resolveStatic(trainersData.filter((trainer) => ids.includes(trainer.id))),
+  getByIds: async (ids: readonly string[]): Promise<TrainerProfileDto[]> => {
+    const items = filterVisible(await collectionRepositories.trainers.getAll())
+    return items.filter((trainer) => ids.includes(trainer.id))
+  },
 
-  getBySlug: async (slug: string): Promise<TrainerProfileDto | undefined> =>
-    resolveStatic(trainersData.find((trainer) => trainer.slug === slug)),
+  getBySlug: async (slug: string): Promise<TrainerProfileDto | undefined> => {
+    const items = filterVisible(await collectionRepositories.trainers.getAll())
+    return items.find((trainer) => trainer.slug === slug)
+  },
 }

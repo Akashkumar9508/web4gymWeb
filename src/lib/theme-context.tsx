@@ -1,28 +1,54 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { siteConfig, themePresets, type ThemeId, type ThemePreset } from '@/config/site-config'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type Context,
+  type ReactNode,
+} from 'react'
+import { gymConfig, themePresets } from '@/data/gymConfig'
+import { useOptionalSiteConfig } from '@/lib/site-config-context'
+import type { ThemeId, ThemePresetDto } from '@/types/gym'
 
 const STORAGE_KEY = 'gym-template-theme'
+const THEME_CTX_KEY = '__GYM_THEME_CONTEXT__'
+const globalThemeHolder = globalThis as Record<string, unknown>
 
 interface ThemeContextValue {
   theme: ThemeId
   setTheme: (theme: ThemeId) => void
-  presets: ThemePreset[]
+  presets: ThemePresetDto[]
 }
 
-const ThemeContext = createContext<ThemeContextValue | null>(null)
+const ThemeContext: Context<ThemeContextValue | null> =
+  (globalThemeHolder[THEME_CTX_KEY] as Context<ThemeContextValue | null> | undefined) ??
+  createContext<ThemeContextValue | null>(null)
+
+globalThemeHolder[THEME_CTX_KEY] = ThemeContext
 
 function isValidThemeId(value: string | null): value is ThemeId {
   return themePresets.some((preset) => preset.id === value)
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const siteConfigCtx = useOptionalSiteConfig()
+  const activeConfig = siteConfigCtx?.config ?? gymConfig
+
   const [theme, setTheme] = useState<ThemeId>(() => {
     if (typeof window === 'undefined') {
-      return siteConfig.theme.defaultTheme
+      return activeConfig.theme.defaultTheme
     }
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return isValidThemeId(stored) ? stored : siteConfig.theme.defaultTheme
+    return isValidThemeId(stored) ? stored : activeConfig.theme.defaultTheme
   })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (!stored && isValidThemeId(activeConfig.theme.defaultTheme)) {
+      setTheme(activeConfig.theme.defaultTheme)
+    }
+  }, [activeConfig.theme.defaultTheme])
 
   useEffect(() => {
     const root = document.documentElement
@@ -48,7 +74,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme])
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, presets: themePresets }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        presets: activeConfig.theme.presets.length ? activeConfig.theme.presets : themePresets,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   )

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { subscribeDataChanges } from '@/services/repository'
 
 export interface AsyncDataState<T> {
   data: T | null
@@ -25,6 +26,12 @@ export function useAsyncData<T>(
 
   const reload = useCallback(() => {
     setReloadTick((tick) => tick + 1)
+  }, [])
+
+  useEffect(() => {
+    return subscribeDataChanges(() => {
+      setReloadTick((tick) => tick + 1)
+    })
   }, [])
 
   useEffect(() => {

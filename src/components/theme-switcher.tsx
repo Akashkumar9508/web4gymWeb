@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Palette, Check, X } from 'lucide-react'
-import { siteConfig } from '@/config/site-config'
 import { animateThemePanel, attachButtonAnimations } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useTheme } from '@/lib/theme-context'
 
 export function ThemeSwitcher() {
+  const { pathname } = useLocation()
+  const { config } = useSiteConfig()
   const { theme, setTheme, presets } = useTheme()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -43,7 +46,7 @@ export function ThemeSwitcher() {
     { scope: panelRef, dependencies: [open], revertOnUpdate: true },
   )
 
-  if (!siteConfig.theme.showSwitcher) {
+  if (pathname.startsWith('/admin') || !config.theme.showSwitcher) {
     return null
   }
 

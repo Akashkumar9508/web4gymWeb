@@ -1,5 +1,4 @@
-import { galleryData } from '@/data/gallery'
-import { resolveStatic } from '@/services/apiClient'
+import { collectionRepositories, sortByDisplayOrder } from '@/services/repository'
 import type { GalleryCategory, GalleryItemDto } from '@/types/gym'
 
 export const GALLERY_CATEGORIES: ReadonlyArray<'All' | GalleryCategory> = [
@@ -12,9 +11,16 @@ export const GALLERY_CATEGORIES: ReadonlyArray<'All' | GalleryCategory> = [
   'Transformation Stories',
 ]
 
-export const galleryService = {
-  getAll: async (): Promise<GalleryItemDto[]> => resolveStatic(galleryData),
+function filterVisible(items: GalleryItemDto[]): GalleryItemDto[] {
+  return sortByDisplayOrder(items.filter((item) => item.visible !== false))
+}
 
-  getByCategory: async (category: GalleryCategory): Promise<GalleryItemDto[]> =>
-    resolveStatic(galleryData.filter((item) => item.category === category)),
+export const galleryService = {
+  getAll: async (): Promise<GalleryItemDto[]> =>
+    filterVisible(await collectionRepositories.gallery.getAll()),
+
+  getByCategory: async (category: GalleryCategory): Promise<GalleryItemDto[]> => {
+    const items = filterVisible(await collectionRepositories.gallery.getAll())
+    return items.filter((item) => item.category === category)
+  },
 }

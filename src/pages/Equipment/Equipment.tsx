@@ -2,16 +2,21 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState } from '@/components/data-state'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
 import { animateFilteredItems } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { EQUIPMENT_CATEGORIES, equipmentService } from '@/services/equipmentService'
 
 export default function Equipment() {
-  usePageMeta(gymConfig.pageMeta.equipment.title, gymConfig.pageMeta.equipment.description)
+  const { config } = useSiteConfig()
+  usePageMeta(
+    config.pageMeta.equipment.title,
+    config.pageMeta.equipment.description,
+    config.seo.keywords,
+  )
 
   const [category, setCategory] = useState<string>('All')
   const [hasFiltered, setHasFiltered] = useState(false)
@@ -54,7 +59,7 @@ export default function Equipment() {
         title="Precision tools for"
         emphasis="real progress."
         copy="Explore every chest press, cable tower, Olympic rack, dumbbell run, and cardio console across our gym floor."
-        image={gymConfig.images.equipmentHero}
+        image={config.images.equipmentHero}
       />
 
       {loading && <LoadingState label="Loading gym equipment catalog..." />}
@@ -92,15 +97,15 @@ export default function Equipment() {
             </div>
             <div className="equipment-image">
               <img
-                src={gymConfig.images.detail}
-                alt={gymConfig.home.equipment.imageAlt}
+                src={config.images.detail}
+                alt={config.home.equipment.imageAlt}
                 loading="lazy"
                 decoding="async"
               />
               <div className="image-caption">
-                {gymConfig.home.equipment.captionLine1}
+                {config.home.equipment.captionLine1}
                 <br />
-                {gymConfig.home.equipment.captionLine2}
+                {config.home.equipment.captionLine2}
               </div>
             </div>
           </section>
@@ -190,7 +195,7 @@ export default function Equipment() {
               <p>Every machine, cable, and lifting platform follows regular safety and hygiene routines.</p>
             </div>
             <div className="program-list">
-              {gymConfig.equipmentStandards.map((standard, index) => (
+              {config.equipmentStandards.map((standard, index) => (
                 <Link key={standard.title} to="/contact">
                   <article>
                     <span>0{index + 1}</span>

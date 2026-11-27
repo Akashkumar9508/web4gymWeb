@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { siteConfig } from '@/config/site-config'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { usePageMeta } from '@/lib/use-page-meta'
 
 export default function PrivacyPage() {
-  usePageMeta(siteConfig.pageMeta.privacy.title, siteConfig.pageMeta.privacy.description)
-
-  const { brand, images, legal } = siteConfig
+  const { config } = useSiteConfig()
+  const { brand, images, legal, pageMeta, seo } = config
+  usePageMeta(pageMeta.privacy.title, pageMeta.privacy.description, seo.keywords)
 
   return (
     <RouteLayout>

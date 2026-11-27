@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { usePageMeta } from '@/lib/use-page-meta'
 
 export default function NotFoundPage() {
-  usePageMeta(gymConfig.pageMeta.notFound.title, gymConfig.pageMeta.notFound.description)
+  const { config } = useSiteConfig()
+  usePageMeta(config.pageMeta.notFound.title, config.pageMeta.notFound.description, config.seo.keywords)
 
   return (
     <RouteLayout>

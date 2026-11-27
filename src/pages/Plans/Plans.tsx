@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom'
 import { ErrorState, LoadingState } from '@/components/data-state'
 import { FaqAccordion } from '@/components/faq-accordion'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
 import { gsap, MOTION_QUERIES, useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { plansService } from '@/services/plansService'
@@ -19,7 +19,8 @@ const BILLING_LABELS: Array<{ id: BillingCycle; label: string }> = [
 ]
 
 export default function Plans() {
-  usePageMeta(gymConfig.pageMeta.plans.title, gymConfig.pageMeta.plans.description)
+  const { config } = useSiteConfig()
+  usePageMeta(config.pageMeta.plans.title, config.pageMeta.plans.description, config.seo.keywords)
 
   const [billing, setBilling] = useState<BillingCycle>('monthly')
   const [hasSwitchedBilling, setHasSwitchedBilling] = useState(false)
@@ -62,7 +63,7 @@ export default function Plans() {
         title="Plans built for"
         emphasis="real consistency."
         copy="Compare Basic, Standard, and Premium membership tiers, included facilities, and trial options."
-        image={gymConfig.images.plansHero}
+        image={config.images.plansHero}
       />
 
       {loading && <LoadingState label="Loading membership plans..." />}

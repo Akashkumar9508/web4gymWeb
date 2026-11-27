@@ -3,12 +3,13 @@ import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { ErrorState, LoadingState, NotFoundState } from '@/components/data-state'
 import { RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { equipmentService } from '@/services/equipmentService'
 
 export default function EquipmentDetails() {
+  const { config } = useSiteConfig()
   const { slug = '' } = useParams()
   const [selectedImage, setSelectedImage] = useState<string>('')
 
@@ -34,9 +35,10 @@ export default function EquipmentDetails() {
 
   usePageMeta(
     item
-      ? `${item.name} | Equipment | ${gymConfig.brand.name}`
-      : `Equipment Details | ${gymConfig.brand.name}`,
-    item ? item.shortDescription : gymConfig.pageMeta.equipment.description,
+      ? `${item.name} | Equipment | ${config.brand.name}`
+      : `Equipment Details | ${config.brand.name}`,
+    item ? item.shortDescription : config.pageMeta.equipment.description,
+    config.seo.keywords,
   )
 
   const activePhoto = selectedImage || item?.image || ''

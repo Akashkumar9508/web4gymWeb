@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState } from '@/components/data-state'
 import { FaqAccordion } from '@/components/faq-accordion'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
 import { animateFilteredItems } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
@@ -15,7 +15,12 @@ import { programsService } from '@/services/programsService'
 const DIFFICULTY_FILTERS = ['All', 'Beginner', 'Intermediate', 'All Levels'] as const
 
 export default function Programs() {
-  usePageMeta(gymConfig.pageMeta.programs.title, gymConfig.pageMeta.programs.description)
+  const { config } = useSiteConfig()
+  usePageMeta(
+    config.pageMeta.programs.title,
+    config.pageMeta.programs.description,
+    config.seo.keywords,
+  )
 
   const [difficulty, setDifficulty] = useState<string>('All')
   const [hasFiltered, setHasFiltered] = useState(false)
@@ -61,7 +66,7 @@ export default function Programs() {
         title="Train with"
         emphasis="purpose."
         copy="Explore structured tracks across weight training, weight loss, muscle building, CrossFit, personal coaching, and group workouts."
-        image={gymConfig.images.programsHero}
+        image={config.images.programsHero}
       />
 
       {loading && <LoadingState label="Loading training programs..." />}

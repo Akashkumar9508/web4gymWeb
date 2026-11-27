@@ -1,14 +1,15 @@
 import { ErrorState, LoadingState } from '@/components/data-state'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { trainersService } from '@/services/trainersService'
 
 export default function AboutPage() {
-  usePageMeta(gymConfig.pageMeta.about.title, gymConfig.pageMeta.about.description)
+  const { config } = useSiteConfig()
+  const { brand, images, pageMeta, seo, stats } = config
+  usePageMeta(pageMeta.about.title, pageMeta.about.description, seo.keywords)
 
-  const { brand, images, stats } = gymConfig
   const { data: trainers, loading, error, reload } = useAsyncData(
     () => trainersService.getAll(),
     [],

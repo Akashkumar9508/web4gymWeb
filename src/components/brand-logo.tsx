@@ -1,7 +1,8 @@
-import { siteConfig } from '@/config/site-config'
+import { useSiteConfig } from '@/lib/site-config-context'
 
 export function BrandLogo() {
-  const { brand } = siteConfig
+  const { config } = useSiteConfig()
+  const { brand } = config
 
   if (brand.logoSrc) {
     return (

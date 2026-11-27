@@ -2,13 +2,15 @@ import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { ErrorState, LoadingState, NotFoundState } from '@/components/data-state'
 import { RouteLayout } from '@/components/gym-route'
-import { getWhatsAppHref, gymConfig } from '@/data/gymConfig'
+import { getWhatsAppHref } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { facilitiesService } from '@/services/facilitiesService'
 import { plansService } from '@/services/plansService'
 
 export default function PlanDetails() {
+  const { config } = useSiteConfig()
   const { slug = '' } = useParams()
 
   const { data, loading, error, reload } = useAsyncData(async () => {
@@ -27,8 +29,9 @@ export default function PlanDetails() {
   const plan = data?.plan ?? null
 
   usePageMeta(
-    plan ? `${plan.name} | Plans | ${gymConfig.brand.name}` : `Plan Details | ${gymConfig.brand.name}`,
-    plan ? plan.shortDescription : gymConfig.pageMeta.plans.description,
+    plan ? `${plan.name} | Plans | ${config.brand.name}` : `Plan Details | ${config.brand.name}`,
+    plan ? plan.shortDescription : config.pageMeta.plans.description,
+    config.seo.keywords,
   )
 
   return (
@@ -70,7 +73,7 @@ export default function PlanDetails() {
                 </Link>
                 <a
                   className="button button-outline"
-                  href={getWhatsAppHref(plan.name)}
+                  href={getWhatsAppHref(plan.name, config)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

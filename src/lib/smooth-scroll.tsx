@@ -11,7 +11,13 @@ interface SmoothScrollContextValue {
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(null)
 
-export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+export function SmoothScrollProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode
+  enabled?: boolean
+}) {
   const lenisRef = useRef<Lenis | null>(null)
 
   useEffect(() => {
@@ -40,7 +46,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     const setup = () => {
       teardown()
 
-      if (mediaQuery.matches) {
+      if (!enabled || mediaQuery.matches) {
         return
       }
 
@@ -79,7 +85,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       mediaQuery.removeEventListener('change', onMotionChange)
       teardown()
     }
-  }, [])
+  }, [enabled])
 
   const scrollTo = useCallback(
     (target: number | string | HTMLElement, options?: ScrollToOptions) => {

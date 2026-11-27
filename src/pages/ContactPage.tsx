@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
-import { getWhatsAppHref, gymConfig } from '@/data/gymConfig'
+import { getWhatsAppHref } from '@/data/gymConfig'
 import { attachButtonAnimations } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
+import { gymConfigService } from '@/services/gymConfigService'
 import { plansService } from '@/services/plansService'
 
 export default function ContactPage() {
-  usePageMeta(gymConfig.pageMeta.contact.title, gymConfig.pageMeta.contact.description)
+  const { config } = useSiteConfig()
+  const { brand, contact, images, pageMeta, seo } = config
+  usePageMeta(pageMeta.contact.title, pageMeta.contact.description, seo.keywords)
 
   const [searchParams] = useSearchParams()
   const { refreshScroll } = useSmoothScroll()
@@ -26,8 +30,6 @@ export default function ContactPage() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
-
-  const { brand, contact, images } = gymConfig
 
   useEffect(() => {
     const requestedPlan = searchParams.get('plan')
@@ -63,6 +65,13 @@ export default function ContactPage() {
       return
     }
     setError('')
+    void gymConfigService.submitInquiry({
+      name: name.trim(),
+      email: email.trim(),
+      phone: phoneInput.trim() || 'Not provided',
+      plan,
+      message: message.trim(),
+    })
     setSubmitted(true)
   }
 
@@ -100,7 +109,7 @@ export default function ContactPage() {
           <div className="contact-actions">
             <a
               className="button button-primary"
-              href={getWhatsAppHref(plan)}
+              href={getWhatsAppHref(plan, config)}
               target="_blank"
               rel="noopener noreferrer"
             >

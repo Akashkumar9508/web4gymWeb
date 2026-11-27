@@ -1,4 +1,13 @@
-import type { NavItemDto, PageMetaDto, ThemeId, ThemePresetDto } from '@/types/gym'
+import type {
+  CustomThemeColorsDto,
+  GymConfigDto,
+  GymImagesDto,
+  NavItemDto,
+  PageMetaDto,
+  SeoSettingsDto,
+  ThemeId,
+  ThemePresetDto,
+} from '@/types/gym'
 
 export const themePresets: ThemePresetDto[] = [
   {
@@ -71,11 +80,22 @@ export const gymImages = {
   coachPortrait3: 'https://images.pexels.com/photos/24244667/pexels-photo-24244667/free-photo-of-woman-exercising-with-dumbbells.jpeg?auto=compress&cs=tinysrgb&w=1000',
 } as const
 
-export const gymConfig = {
+export const gymConfig: GymConfigDto = {
   theme: {
     defaultTheme: 'red-black' as ThemeId,
     showSwitcher: true,
     presets: themePresets,
+    customColors: {
+      enabled: false,
+      primary: '#d92638',
+      secondary: '#ffffff',
+      accent: '#ff4d5a',
+      background: '#101010',
+      heading: '#ffffff',
+      bodyText: '#d4d4d4',
+      buttonBg: '#d92638',
+      buttonText: '#ffffff',
+    } satisfies CustomThemeColorsDto,
   },
 
   brand: {
@@ -86,8 +106,17 @@ export const gymConfig = {
     tagline: 'DEMO FITNESS STUDIO',
     logoSrc: '',
     logoAlt: 'Your Gym logo',
+    faviconSrc: '',
     copyright: '© 2026 Your Gym. Demo White-Label Template.',
   },
+
+  seo: {
+    defaultTitle: 'Your Gym | Demo Fitness Website Template',
+    metaDescription:
+      'Your Gym — A modern, white-label fitness and strength studio template designed for gyms, health clubs, and personal training centers.',
+    keywords: 'gym, fitness studio, strength training, personal training, cardio, memberships',
+    ogImage: gymImages.hero,
+  } satisfies SeoSettingsDto,
 
   contact: {
     email: 'yourgym@gmail.com',
@@ -119,13 +148,13 @@ export const gymConfig = {
     { href: '/plans', label: 'Plans' },
     { href: '/equipment', label: 'Equipment' },
     { href: '/gallery', label: 'Gallery' },
-  ] satisfies NavItemDto[],
+  ],
 
   footerUtilityLinks: [
     { href: '/faq', label: 'FAQ' },
     { href: '/privacy', label: 'Privacy Policy' },
     { href: '/terms', label: 'Terms & Conditions' },
-  ] satisfies NavItemDto[],
+  ],
 
   headerCtaLabel: 'Join Now',
   images: gymImages,
@@ -325,13 +354,13 @@ export const gymConfig = {
       title: 'Page Not Found | Your Gym Demo Template',
       description: 'The requested page or item could not be found in this gym website template.',
     },
-  } satisfies Record<string, PageMetaDto>,
-} as const
+  },
+}
 
-export function getWhatsAppHref(plan?: string) {
-  const digits = gymConfig.contact.whatsappNumber.replace(/[^\d]/g, '')
+export function getWhatsAppHref(plan?: string, configOverride: GymConfigDto = gymConfig) {
+  const digits = configOverride.contact.whatsappNumber.replace(/[^\d]/g, '')
   const text = plan
-    ? `Hi ${gymConfig.brand.name}, I would like to book a trial visit and learn more about the ${plan}.`
-    : `Hi ${gymConfig.brand.name}, I would like to book a trial visit or ask about memberships.`
+    ? `Hi ${configOverride.brand.name}, I would like to book a trial visit and learn more about the ${plan}.`
+    : `Hi ${configOverride.brand.name}, I would like to book a trial visit or ask about memberships.`
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }

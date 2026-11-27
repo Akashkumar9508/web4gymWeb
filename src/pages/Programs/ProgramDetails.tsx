@@ -2,13 +2,14 @@ import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { ErrorState, LoadingState, NotFoundState } from '@/components/data-state'
 import { RouteLayout } from '@/components/gym-route'
-import { gymConfig } from '@/data/gymConfig'
+import { useSiteConfig } from '@/lib/site-config-context'
 import { useAsyncData } from '@/lib/use-async-data'
 import { usePageMeta } from '@/lib/use-page-meta'
 import { programsService } from '@/services/programsService'
 import { trainersService } from '@/services/trainersService'
 
 export default function ProgramDetails() {
+  const { config } = useSiteConfig()
   const { slug = '' } = useParams()
 
   const { data, loading, error, reload } = useAsyncData(async () => {
@@ -28,9 +29,10 @@ export default function ProgramDetails() {
 
   usePageMeta(
     program
-      ? `${program.name} | Programs | ${gymConfig.brand.name}`
-      : `Program Details | ${gymConfig.brand.name}`,
-    program ? program.shortDescription : gymConfig.pageMeta.programs.description,
+      ? `${program.name} | Programs | ${config.brand.name}`
+      : `Program Details | ${config.brand.name}`,
+    program ? program.shortDescription : config.pageMeta.programs.description,
+    config.seo.keywords,
   )
 
   return (
