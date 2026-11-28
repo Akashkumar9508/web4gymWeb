@@ -265,7 +265,8 @@ export function animateSectionReveals(
           '.stats-section .section-tag, .stats-section h2, .stats-notice, ' +
           '.gallery .section-tag, .gallery .section-heading h2, .gallery .filters button, .gallery-actions, ' +
           '.quote-mark, .quote blockquote, .quote p, .quote-dots, ' +
-          '.contact .section-tag, .contact h2, .contact-content > p, .contact-actions .button, .contact-details, .contact-form',
+          '.contact .section-tag, .contact h2, .contact-content > p, .contact-actions .button, .contact-details, .contact-form, ' +
+          '.contact-map-section .section-tag, .contact-map-section h2',
         scope,
       )
 
@@ -280,6 +281,7 @@ export function animateSectionReveals(
         '.legal-block',
         '.program-list a',
         '.equipment-image',
+        '.contact-map-shell',
         ...(includeGallery ? ['.gallery-item'] : []),
       ].join(', ')
 

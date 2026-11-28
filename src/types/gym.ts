@@ -281,6 +281,7 @@ export interface GymConfigDto {
     landmarkNote: string
     mapsHref: string
     mapsLabel: string
+    mapsEmbedUrl?: string
     hours: string
     hoursDetail: string
     responsePromise: string

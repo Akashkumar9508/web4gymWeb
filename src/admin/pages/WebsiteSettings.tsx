@@ -6,6 +6,7 @@ import { FormField } from '@/admin/components/FormField'
 import { ImageUploader } from '@/admin/components/ImageUploader'
 import { useToast } from '@/admin/components/ToastProvider'
 import { adminDataService } from '@/admin/services/adminDataService'
+import { extractGoogleMapsEmbedSrc } from '@/lib/maps'
 import { useSiteConfig } from '@/lib/site-config-context'
 import { useTheme } from '@/lib/theme-context'
 import type { GymConfigDto, ThemeId } from '@/types/gym'
@@ -782,6 +783,31 @@ export default function WebsiteSettings() {
                     contact: { ...prev.contact, mapsHref: e.target.value },
                   }))
                 }
+              />
+            </FormField>
+
+            <FormField
+              label="Google Maps Embed URL (or paste full <iframe> snippet)"
+              htmlFor="cnt-maps-embed"
+              hint="Displays the live interactive Google Map on the Contact page. Pasting Google Maps' <iframe> code automatically extracts the safe embed URL."
+            >
+              <input
+                id="cnt-maps-embed"
+                type="text"
+                className="admin-input"
+                placeholder="https://www.google.com/maps/embed?pb=..."
+                value={draft.contact.mapsEmbedUrl ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  const extracted = extractGoogleMapsEmbedSrc(raw)
+                  setDraft((prev) => ({
+                    ...prev,
+                    contact: {
+                      ...prev.contact,
+                      mapsEmbedUrl: extracted || raw,
+                    },
+                  }))
+                }}
               />
             </FormField>
 

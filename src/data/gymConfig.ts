@@ -131,6 +131,8 @@ export const gymConfig: GymConfigDto = {
     landmarkNote: 'Sample landmark & parking details (Replace with client info)',
     mapsHref: 'https://maps.google.com/?q=Your+Gym+Address+Your+City',
     mapsLabel: 'Get Directions',
+    mapsEmbedUrl:
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.97198935031!2d86.16199877376484!3d23.699013194012146!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f423c79a4194a1%3A0xca46afdc80c95294!2sFITNESSPLACE%20GYM!5e1!3m2!1sen!2sin!4v1795845560828!5m2!1sen!2sin',
     hours: 'Open 7 days a week',
     hoursDetail: 'Mon–Sun: 5:30 AM – 10:00 PM (Sample)',
     responsePromise: 'Sample desk SLA: Replies within 1 business day.',

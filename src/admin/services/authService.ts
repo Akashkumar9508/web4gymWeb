@@ -3,8 +3,6 @@ import {
   AUTH_CHANGED_EVENT,
   AUTH_SESSION_STORAGE_KEY,
   clearStoredAuthSession,
-  getActiveTenantId,
-  isApiMode,
 } from '@/services/apiClient'
 
 export interface AdminUser {
@@ -18,10 +16,15 @@ export interface AdminUser {
 export interface AdminSession {
   user: AdminUser
   token: string
-  mode: 'demo' | 'api'
+  mode: string
   rememberMe: boolean
   signedInAt: string
   expiresAt?: string
+}
+
+export interface AuthStatus {
+  hasAdmin: boolean
+  tenantId: string
 }
 
 export interface LoginCredentials {
@@ -30,28 +33,54 @@ export interface LoginCredentials {
   rememberMe: boolean
 }
 
+export interface SetupAdminCredentials {
+  name: string
+  email: string
+  password: string
+  rememberMe: boolean
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string
+  newPassword: string
+}
+
 export interface IAuthService {
+  getStatus(): Promise<AuthStatus>
+  setupInitialAdmin(credentials: SetupAdminCredentials): Promise<AdminSession>
   login(credentials: LoginCredentials): Promise<AdminSession>
   logout(): Promise<void>
   getSession(): AdminSession | null
   updateProfile(patch: Pick<AdminUser, 'name' | 'email'>): Promise<AdminSession>
+  changePassword(payload: ChangePasswordPayload): Promise<void>
 }
 
-export const DEMO_AUTH_HINT = {
-  demoEmail: 'admin@yourgym.demo',
-  demoPasswordExample: 'DemoPassword!2026',
-  notice: isApiMode()
-    ? 'Connected to ASP.NET Core 10 JWT API (Demo Identity Provider). Sign in to manage live Supabase PostgreSQL & Cloudinary content.'
-    : 'Demo Mode Only: Offline browser authentication for template previewing.',
-} as const
+interface ApiAuthPayload {
+  user: AdminUser
+  token: string
+  mode: string
+  rememberMe: boolean
+  signedInAt: string
+  expiresAt: string
+}
 
-function persistSession(session: AdminSession): void {
-  if (typeof window === 'undefined') return
-  window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
-  window.sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
-  const targetStorage = session.rememberMe ? window.localStorage : window.sessionStorage
-  targetStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session))
-  window.dispatchEvent(new CustomEvent(AUTH_CHANGED_EVENT))
+function persistSession(payload: ApiAuthPayload): AdminSession {
+  const session: AdminSession = {
+    user: payload.user,
+    token: payload.token,
+    mode: payload.mode || 'Database',
+    rememberMe: payload.rememberMe,
+    signedInAt: payload.signedInAt,
+    expiresAt: payload.expiresAt,
+  }
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
+    window.sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
+    const targetStorage = session.rememberMe ? window.localStorage : window.sessionStorage
+    targetStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session))
+    window.dispatchEvent(new CustomEvent(AUTH_CHANGED_EVENT))
+  }
+  return session
 }
 
 function parseStoredSession(raw: string | null): AdminSession | null {
@@ -63,17 +92,13 @@ function parseStoredSession(raw: string | null): AdminSession | null {
       !parsed.token ||
       !parsed.user ||
       typeof parsed.user.email !== 'string' ||
-      typeof parsed.user.name !== 'string'
+      typeof parsed.user.name !== 'string' ||
+      parsed.token.split('.').length !== 3
     ) {
       return null
     }
-    if (isApiMode()) {
-      if (parsed.token.split('.').length !== 3) {
-        return null
-      }
-      if (parsed.expiresAt && Date.parse(parsed.expiresAt) <= Date.now()) {
-        return null
-      }
+    if (parsed.expiresAt && Date.parse(parsed.expiresAt) <= Date.now()) {
+      return null
     }
     return parsed as AdminSession
   } catch {
@@ -82,64 +107,56 @@ function parseStoredSession(raw: string | null): AdminSession | null {
 }
 
 export const authService: IAuthService = {
+  async getStatus(): Promise<AuthStatus> {
+    return apiFetch<AuthStatus>('/api/auth/status')
+  },
+
+  async setupInitialAdmin({
+    name,
+    email,
+    password,
+    rememberMe,
+  }: SetupAdminCredentials): Promise<AdminSession> {
+    const cleanName = name.trim()
+    const cleanEmail = email.trim().toLowerCase()
+    if (!cleanName) throw new Error('Administrator name is required.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Please enter a valid email address.')
+    }
+    if (password.length < 8) {
+      throw new Error('Password must be at least 8 characters long.')
+    }
+
+    const response = await apiFetch<ApiAuthPayload>('/api/auth/setup', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: cleanName,
+        email: cleanEmail,
+        password,
+        rememberMe,
+      }),
+    })
+    return persistSession(response)
+  },
+
   async login({ email, password, rememberMe }: LoginCredentials): Promise<AdminSession> {
     const cleanEmail = email.trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       throw new Error('Please enter a valid email address.')
     }
-    if (password.trim().length < 6) {
-      throw new Error('Password must be at least 6 characters.')
+    if (password.length < 6) {
+      throw new Error('Password is required.')
     }
 
-    if (isApiMode()) {
-      const response = await apiFetch<{
-        user: AdminUser
-        token: string
-        mode: string
-        rememberMe: boolean
-        signedInAt: string
-        expiresAt: string
-      }>('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: cleanEmail,
-          password,
-          rememberMe,
-        }),
-      })
-
-      const session: AdminSession = {
-        user: response.user,
-        token: response.token,
-        mode: 'api',
-        rememberMe: response.rememberMe,
-        signedInAt: response.signedInAt,
-        expiresAt: response.expiresAt,
-      }
-      persistSession(session)
-      return session
-    }
-
-    const displayName = cleanEmail
-      .split('@')[0]
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (ch) => ch.toUpperCase())
-
-    const session: AdminSession = {
-      user: {
-        id: 'demo-admin-1',
-        name: displayName || 'Studio Admin',
+    const response = await apiFetch<ApiAuthPayload>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
         email: cleanEmail,
-        role: 'Demo Administrator',
-        tenantId: getActiveTenantId(),
-      },
-      token: `demo-token-${Date.now()}`,
-      mode: 'demo',
-      rememberMe,
-      signedInAt: new Date().toISOString(),
-    }
-    persistSession(session)
-    return session
+        password,
+        rememberMe,
+      }),
+    })
+    return persistSession(response)
   },
 
   async logout(): Promise<void> {
@@ -172,28 +189,31 @@ export const authService: IAuthService = {
       throw new Error('Please provide a valid email address.')
     }
 
-    if (isApiMode()) {
-      const updatedUser = await apiFetch<AdminUser>('/api/auth/me', {
-        method: 'PUT',
-        body: JSON.stringify({ name: cleanName, email: cleanEmail }),
-      })
-      const nextSession: AdminSession = {
-        ...existing,
-        user: updatedUser,
-      }
-      persistSession(nextSession)
-      return nextSession
-    }
+    const updatedUser = await apiFetch<AdminUser>('/api/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify({ name: cleanName, email: cleanEmail }),
+    })
 
     const nextSession: AdminSession = {
       ...existing,
-      user: {
-        ...existing.user,
-        name: cleanName,
-        email: cleanEmail,
-      },
+      user: updatedUser,
     }
-    persistSession(nextSession)
+    if (typeof window !== 'undefined') {
+      const targetStorage = existing.rememberMe ? window.localStorage : window.sessionStorage
+      targetStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(nextSession))
+      window.dispatchEvent(new CustomEvent(AUTH_CHANGED_EVENT))
+    }
     return nextSession
+  },
+
+  async changePassword({ currentPassword, newPassword }: ChangePasswordPayload): Promise<void> {
+    if (!currentPassword) throw new Error('Current password is required.')
+    if (newPassword.length < 8) {
+      throw new Error('New password must be at least 8 characters long.')
+    }
+    await apiFetch<void>('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    })
   },
 }

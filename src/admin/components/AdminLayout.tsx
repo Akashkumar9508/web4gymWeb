@@ -68,7 +68,7 @@ export function AdminLayout() {
         <ConfirmDialog
           open={confirmLogout}
           title="Sign out of Admin Panel?"
-          description="You will be signed out of this demo admin session. Your saved website changes in browser storage will remain intact."
+          description="You will be signed out of your current administrator session and redirected to the login screen."
           confirmLabel="Logout"
           tone="primary"
           onConfirm={() => void handleConfirmLogout()}

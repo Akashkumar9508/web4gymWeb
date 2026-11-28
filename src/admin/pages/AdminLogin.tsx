@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, Sparkles } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ArrowRight, Database, Eye, EyeOff, Lock, UserPlus } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AdminThemeSelector } from '@/admin/components/AdminThemeSelector'
-import { authService, DEMO_AUTH_HINT } from '@/admin/services/authService'
+import { authService } from '@/admin/services/authService'
 import { useSiteConfig } from '@/lib/site-config-context'
 import { usePageMeta } from '@/lib/use-page-meta'
 import '@/admin/styles/admin.css'
@@ -18,35 +18,72 @@ export default function AdminLogin() {
   )
 
   const existingSession = authService.getSession()
+  const [checkingDb, setCheckingDb] = useState(!existingSession)
+  const [hasAdmin, setHasAdmin] = useState<boolean>(true)
+  const [statusError, setStatusError] = useState('')
+
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const fromPath =
-    (location.state as { from?: string } | null)?.from || '/admin'
+  const fromPath = (location.state as { from?: string } | null)?.from || '/admin'
+
+  useEffect(() => {
+    if (existingSession) return
+    let cancelled = false
+    setCheckingDb(true)
+    setStatusError('')
+    authService
+      .getStatus()
+      .then((status) => {
+        if (!cancelled) {
+          setHasAdmin(status.hasAdmin)
+          setCheckingDb(false)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setStatusError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to reach backend authentication service.',
+          )
+          setCheckingDb(false)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [existingSession])
 
   if (existingSession) {
     return <Navigate to={fromPath} replace />
   }
 
-  function fillDemoCredentials() {
-    setEmail(DEMO_AUTH_HINT.demoEmail)
-    setPassword(DEMO_AUTH_HINT.demoPasswordExample)
-    setError('')
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
+
+    if (!hasAdmin && password !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+
     setSubmitting(true)
     try {
-      await authService.login({ email, password, rememberMe })
+      if (!hasAdmin) {
+        await authService.setupInitialAdmin({ name, email, password, rememberMe })
+      } else {
+        await authService.login({ email, password, rememberMe })
+      }
       navigate(fromPath, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.')
+      setError(err instanceof Error ? err.message : 'Unable to authenticate.')
     } finally {
       setSubmitting(false)
     }
@@ -69,28 +106,60 @@ export default function AdminLogin() {
         </div>
 
         <h1>
-          Sign in to <em>Admin.</em>
+          {hasAdmin ? (
+            <>
+              Sign in to <em>Admin.</em>
+            </>
+          ) : (
+            <>
+              Create <em>Admin Account.</em>
+            </>
+          )}
         </h1>
         <p className="admin-login-sub">
-          Manage equipment, membership plans, programs, gallery assets, and studio branding.
+          {hasAdmin
+            ? ''
+            : 'No administrator exists in the database yet. Register your owner login to secure the CMS.'}
         </p>
 
-        <div className="admin-demo-banner" role="note">
-          <div className="admin-demo-banner-head">
-            <ShieldCheck size={16} />
-            <strong>Demo Authentication Mode</strong>
+        {!hasAdmin && !checkingDb && !statusError && (
+          <div className="admin-demo-banner" role="note">
+            <div className="admin-demo-banner-head">
+              <Database size={16} />
+              <strong>One-Time Database Admin Setup</strong>
+            </div>
+            <p>
+              This form creates your salted PBKDF2 administrator record in Supabase PostgreSQL and
+              automatically disables itself once saved.
+            </p>
           </div>
-          <p>{DEMO_AUTH_HINT.notice}</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary admin-btn--sm"
-            onClick={fillDemoCredentials}
-          >
-            <Sparkles size={13} /> Fill demo credentials
-          </button>
-        </div>
+        )}
+
+        {statusError && (
+          <div className="admin-alert admin-alert--error" role="alert">
+            {statusError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="admin-fields-stack" noValidate>
+          {!hasAdmin && (
+            <div className="admin-field">
+              <label className="admin-label" htmlFor="setup-name">
+                Full Name
+              </label>
+              <input
+                id="setup-name"
+                type="text"
+                autoComplete="name"
+                className="admin-input"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Studio Owner"
+                required
+              />
+            </div>
+          )}
+
           <div className="admin-field">
             <label className="admin-label" htmlFor="login-email">
               Email Address
@@ -102,7 +171,7 @@ export default function AdminLogin() {
               className="admin-input"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder={DEMO_AUTH_HINT.demoEmail}
+              placeholder="owner@yourgym.com"
               required
             />
           </div>
@@ -115,11 +184,11 @@ export default function AdminLogin() {
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
+                autoComplete={hasAdmin ? 'current-password' : 'new-password'}
                 className="admin-input"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="At least 6 characters (Demo)"
+                placeholder={hasAdmin ? 'Enter your password' : 'Minimum 8 characters'}
                 required
               />
               <button
@@ -133,13 +202,31 @@ export default function AdminLogin() {
             </div>
           </div>
 
+          {!hasAdmin && (
+            <div className="admin-field">
+              <label className="admin-label" htmlFor="setup-confirm-password">
+                Confirm Password
+              </label>
+              <input
+                id="setup-confirm-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                className="admin-input"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Re-enter password"
+                required
+              />
+            </div>
+          )}
+
           <label className="admin-checkbox-inline">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(event) => setRememberMe(event.target.checked)}
             />
-            <span>Remember my demo session in this browser</span>
+            <span>Keep me signed in on this browser</span>
           </label>
 
           {error && (
@@ -151,10 +238,18 @@ export default function AdminLogin() {
           <button
             type="submit"
             className="admin-btn admin-btn--primary admin-btn--full"
-            disabled={submitting}
+            disabled={submitting || checkingDb}
           >
-            <Lock size={15} />
-            {submitting ? 'Signing in...' : 'Sign in to Dashboard'}
+            {hasAdmin ? <Lock size={15} /> : <UserPlus size={15} />}
+            {checkingDb
+              ? 'Checking database...'
+              : submitting
+                ? hasAdmin
+                  ? 'Signing in...'
+                  : 'Creating Admin Account...'
+                : hasAdmin
+                  ? 'Sign in to Dashboard'
+                  : 'Create Admin & Sign In'}
             <ArrowRight size={15} />
           </button>
         </form>

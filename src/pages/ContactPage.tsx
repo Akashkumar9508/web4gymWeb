@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { RouteHero, RouteLayout } from '@/components/gym-route'
+import { StudioLocationMap } from '@/components/StudioLocationMap'
 import { getWhatsAppHref } from '@/data/gymConfig'
 import { attachButtonAnimations } from '@/lib/animations'
 import { useGSAP } from '@/lib/gsap'
+import { resolveDirectionsUrl } from '@/lib/maps'
 import { useSiteConfig } from '@/lib/site-config-context'
 import { useSmoothScroll } from '@/lib/smooth-scroll'
 import { useAsyncData } from '@/lib/use-async-data'
@@ -17,7 +19,7 @@ export default function ContactPage() {
   usePageMeta(pageMeta.contact.title, pageMeta.contact.description, seo.keywords)
 
   const [searchParams] = useSearchParams()
-  const { refreshScroll } = useSmoothScroll()
+  const { refreshScroll, scrollTo } = useSmoothScroll()
   const formAreaRef = useRef<HTMLDivElement>(null)
 
   const { data: memberships } = useAsyncData(() => plansService.getAll(), [])
@@ -121,6 +123,13 @@ export default function ContactPage() {
             <a className="button button-outline" href={contact.emailHref}>
               Email {contact.email} <span>↗</span>
             </a>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => scrollTo('#studio-map')}
+            >
+              Studio Map <span>↓</span>
+            </button>
           </div>
 
           <div className="contact-details">
@@ -130,7 +139,11 @@ export default function ContactPage() {
               <br />
               {contact.addressLine2}
               <br />
-              <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer">
+              <a
+                href={resolveDirectionsUrl(contact.mapsHref, contact.mapsEmbedUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {contact.mapsLabel} ↗
               </a>
               <span className="contact-note">{contact.landmarkNote}</span>
@@ -251,6 +264,8 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <StudioLocationMap />
     </RouteLayout>
   )
 }

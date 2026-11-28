@@ -82,8 +82,8 @@ export function AdminHeader({
       </div>
 
       <div className="admin-topbar-right">
-        <span className="admin-demo-pill" title="Demo browser persistence mode">
-          <ShieldAlert size={13} /> Demo Local CMS
+        <span className="admin-demo-pill" title="Connected to ASP.NET Core API & Supabase">
+          <ShieldAlert size={13} /> Database JWT
         </span>
         <AdminThemeSelector />
         <Link to="/" target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn--secondary admin-btn--sm">
